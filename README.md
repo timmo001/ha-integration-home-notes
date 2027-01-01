@@ -147,21 +147,27 @@ conditions:
     entity_id: sensor.washing_machine_progress
     above: 0
 actions:
-  - action: home_notes.add_note
-    data:
-      type: progress
-      title: Washing machine
-      message: Hang it out when it's done.
-      progress: "{{ trigger.to_state.state | float(0) }}"
-      icon: mdi:washing-machine
-      tag: washing_machine
-  - condition: numeric_state
-    entity_id: sensor.washing_machine_progress
-    above: 99
-  - action: home_notes.update_note
-    data:
-      tag: washing_machine
-      status: done
+  - if:
+      - condition: numeric_state
+        entity_id: sensor.washing_machine_progress
+        below: 100
+    then:
+      - action: home_notes.add_note
+        data:
+          type: progress
+          title: Washing machine
+          message: Hang it out when it's done.
+          progress: "{{ trigger.to_state.state | float(0) }}"
+          icon: mdi:washing-machine
+          tag: washing_machine
+    else:
+      # Only an update: when the sensor comes back at 100, adding the note would open it again
+      - action: home_notes.update_note
+        continue_on_error: true # there's no note if the first reading is 100
+        data:
+          tag: washing_machine
+          progress: 100
+          status: done
 ```
 
 ## Blueprints

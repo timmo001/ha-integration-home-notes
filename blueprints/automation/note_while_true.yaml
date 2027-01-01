@@ -145,6 +145,12 @@ triggers:
   - trigger: event
     event_type: automation_reloaded
     id: check
+  # What changed while Home notes wasn't loaded. It takes actions a moment after
+  # its entities are back
+  - trigger: template
+    value_template: "{{ has_value('sensor.home_notes_open_notes') }}"
+    for: "00:00:02"
+    id: check
 
 actions:
   - variables:

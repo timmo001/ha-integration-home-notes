@@ -105,6 +105,19 @@
       "message": "{field} has to be one of: {options}."
     }
   },
+  "issues": {
+    "notes_unreadable": {
+      "title": "The stored notes can't be read",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "The stored notes can't be read",
+            "description": "Home notes couldn't read the notes it had kept, so the board started empty. New notes work as usual.\n\nYour old notes aren't thrown away. They're in the file `{file}`, in the `.storage` folder of your Home Assistant configuration.\n\nIf you don't need them, there's nothing to do. To get them back:\n\n1. If you went back to an older version of Home notes, install the newer one again. Then stop Home Assistant, rename the file to `{original}` and start Home Assistant. This replaces the notes that are on the board now.\n2. Otherwise, restore a backup from before this happened.\n\nSelect **Submit** to close this message. The file stays where it is."
+          }
+        }
+      }
+    }
+  },
   "options": {
     "step": {
       "init": {

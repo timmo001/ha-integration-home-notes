@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any, Final, TypedDict, override
 
 from homeassistant.core import CALLBACK_TYPE, Context, HomeAssistant, callback
@@ -100,6 +101,13 @@ class BoardStore(Store[StoredBoard]):
     ) -> StoredBoard:
         """Migrate notes an older version stored. Nothing has changed so far."""
         return old_data
+
+    async def async_set_aside(self) -> str:
+        """Keep the file under another name, and return that name."""
+        path = Path(self.path)
+        kept = path.with_name(f"{path.name}.unreadable.{dt_util.now():%Y-%m-%d_%H%M%S}")
+        await self.hass.async_add_executor_job(path.rename, kept)
+        return kept.name
 
 
 class Board:

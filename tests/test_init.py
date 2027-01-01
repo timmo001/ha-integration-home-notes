@@ -4,9 +4,7 @@ from datetime import timedelta
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
-import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -68,24 +66,3 @@ async def test_lower_limit_and_older_store(
     await hass.config_entries.async_setup(init_integration.entry_id)
     notes = (await call("get_notes"))["notes"]
     assert [note["title"] for note in notes] == ["a", "c"]
-
-
-@pytest.mark.parametrize(
-    "stored",
-    [
-        {"version": 1, "minor_version": 1, "data": {"notes": [{"title": "a"}]}},
-        {"version": 2, "minor_version": 1, "data": {}},
-    ],
-)
-async def test_unreadable(
-    hass: HomeAssistant,
-    hass_storage: dict[str, Any],
-    mock_config_entry: MockConfigEntry,
-    stored: dict[str, Any],
-) -> None:
-    """Test that a store that can't be read is left alone."""
-    hass_storage[DOMAIN] = {"key": DOMAIN, **stored}
-    mock_config_entry.add_to_hass(hass)
-    await hass.config_entries.async_setup(mock_config_entry.entry_id)
-    assert mock_config_entry.state is ConfigEntryState.SETUP_ERROR
-    assert hass_storage[DOMAIN]["data"] == stored["data"]

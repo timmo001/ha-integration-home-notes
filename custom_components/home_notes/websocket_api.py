@@ -3,6 +3,11 @@
 from typing import Any, Final
 
 from homeassistant.components import websocket_api
+from homeassistant.config_entries import (
+    SIGNAL_CONFIG_ENTRY_CHANGED,
+    ConfigEntry,
+    ConfigEntryChange,
+)
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import (
     async_dispatcher_connect,
@@ -52,6 +57,7 @@ def websocket_subscribe(
         send(
             "board",
             ready=board is not None,
+            configured=bool(hass.config_entries.async_entries(DOMAIN)),
             restricted=board is not None and board.restricted,
             notes=[note.as_dict() for note in board.notes] if board else [],
         )
@@ -63,9 +69,16 @@ def websocket_subscribe(
         if update.changed:
             send("changed", notes=[note.as_dict() for note in update.changed])
 
+    @callback
+    def send_configured(change: ConfigEntryChange, entry: ConfigEntry) -> None:
+        if entry.domain == DOMAIN and change is not ConfigEntryChange.UPDATED:
+            send_board(None)
+
     disconnects = (
         async_dispatcher_connect(hass, SIGNAL_BOARD, send_board),
         async_dispatcher_connect(hass, SIGNAL_BOARD_UPDATE, send_update),
+        # An entry isn't loaded yet when it's added, and not anymore when it's removed
+        async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, send_configured),
     )
 
     @callback

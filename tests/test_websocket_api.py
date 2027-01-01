@@ -4,6 +4,8 @@ from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
+from custom_components.home_notes.const import DOMAIN
+
 from .conftest import Call
 
 
@@ -27,7 +29,12 @@ async def test_subscription(
 
     board = await event()
     (note,) = board.pop("notes")
-    assert board == {"event": "board", "ready": True, "restricted": False}
+    assert board == {
+        "event": "board",
+        "ready": True,
+        "configured": True,
+        "restricted": False,
+    }
     assert note.pop("created") == note.pop("updated")
     assert note == {
         "note_id": note_id,
@@ -61,6 +68,7 @@ async def test_subscription(
     assert await event() == {
         "event": "board",
         "ready": False,
+        "configured": True,
         "restricted": False,
         "notes": [],
     }
@@ -85,10 +93,22 @@ async def test_subscription_before_setup(
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "home_notes/subscribe"})
     assert (await client.receive_json())["success"]
-    assert (await client.receive_json())["event"] == {
+    unloaded = {
         "version": 1,
         "event": "board",
         "ready": False,
+        "configured": True,
         "restricted": False,
         "notes": [],
     }
+    assert (await client.receive_json())["event"] == unloaded
+
+    # The card says how to add it when it's gone, and comes back once it's added
+    await hass.config_entries.async_remove(init_integration.entry_id)
+    removed = (await client.receive_json())["event"]
+    assert removed == {**unloaded, "configured": False}
+    await hass.config_entries.async_add(
+        MockConfigEntry(domain=DOMAIN, title="Home notes")
+    )
+    assert (await client.receive_json())["event"] == unloaded
+    assert (await client.receive_json())["event"] == {**unloaded, "ready": True}

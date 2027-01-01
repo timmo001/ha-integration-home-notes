@@ -93,7 +93,38 @@ add_note:
     color: &color
       example: amber
       selector:
-        ui_color:
+        select:
+          custom_value: true
+          mode: dropdown
+          options:
+            - primary
+            - accent
+            - red
+            - pink
+            - purple
+            - deep-purple
+            - indigo
+            - blue
+            - light-blue
+            - cyan
+            - teal
+            - green
+            - light-green
+            - lime
+            - yellow
+            - amber
+            - orange
+            - deep-orange
+            - brown
+            - light-grey
+            - grey
+            - dark-grey
+            - blue-grey
+            - black
+            - white
+            - primary-text
+            - secondary-text
+            - disabled
     look: &look
       example: '{"box": "outlined"}'
       selector:
@@ -118,6 +149,21 @@ update_note:
             - known
             - done
     title: *title
+    message: *message
+    type: *type
+    level: *level
+    category: *category
+    source: *source
+    expires_in: *expires_in
+    expires_at: *expires_at
+    progress: *progress
+    progress_max: *progress_max
+    ends_at: *ends_at
+    link: *link
+    link_label: *link_label
+    icon: *icon
+    color: *color
+    look: *look
 remove_note:
   fields:
     note_id:

@@ -34,6 +34,8 @@ from .note import Note, Sender, clean_fields, invalid, is_empty
 STORAGE_VERSION: Final = 1
 STORAGE_MINOR_VERSION: Final = 2
 
+LONGEST_WAIT: Final = timedelta(hours=1)
+
 SERIOUSNESS: Final = {
     NoteLevel.SUCCESS: 0,
     NoteLevel.INFO: 0,
@@ -397,13 +399,21 @@ class Board:
         )
 
     def _set_timer(self) -> None:
-        """Wait for the next note that ends."""
+        """Wait for the next note that ends, but an hour at most.
+
+        The clock can jump after a start, and a wait doesn't notice that.
+        """
         if self._cancel_timer:
             self._cancel_timer()
             self._cancel_timer = None
         if self._notes:
             self._cancel_timer = async_track_point_in_utc_time(
-                self._hass, self._expire, min(map(self._ends, self._notes.values()))
+                self._hass,
+                self._expire,
+                min(
+                    dt_util.utcnow() + LONGEST_WAIT,
+                    *map(self._ends, self._notes.values()),
+                ),
             )
 
     def _save(self) -> None:

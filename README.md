@@ -54,11 +54,11 @@ Go to **Settings** > **Devices & services** > **Home notes** and select **Config
 
 | Option | Does | Default |
 | --- | --- | --- |
-| **Most notes** | How many notes the board keeps, 10 to 1,000. When it's full, the oldest done note makes room, then the oldest known one. If all of them are open, a new note is refused | 200 |
+| **Notes to keep at most** | How many notes the board keeps, 10 to 1,000. When it's full, the oldest done note makes room, then the oldest known one. If all of them are open, a new note is refused. If you lower this, the done and known notes over it go at once | 200 |
 | **Keep done notes for** | A done note goes by itself after this long, 1 to 720 hours | 12 hours |
 | **Keep messages for** | How long a message stays when its sender gave no end, 1 to 365 days. It counts for new messages | 1 day |
 | **Keep untouched notes for** | A note without an end goes when nobody changed it or sent it again for this long, 1 to 365 days | 30 days |
-| **Protect other people's notes** | Only administrators and the person who sent a note can change or remove it. Automations still can | Off |
+| **Protect other people's notes** | Only administrators and the person who sent a note can change or remove it. Notes sent by automations can then only be changed by administrators. Automations can still change every note | Off |
 
 ## Send a note
 

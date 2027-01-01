@@ -410,6 +410,7 @@ async def test_who_may_change(
             with pytest.raises(ServiceValidationError) as err:
                 await call(action, user_id=user_id, tag="hi", **data)
             assert err.value.translation_key == "not_allowed"
+            assert "{" not in str(err.value)
     assert (await get_note())["title"] == "Hello"
 
     # An automation has no person behind it, and neither does a system account

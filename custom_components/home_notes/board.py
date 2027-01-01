@@ -329,7 +329,7 @@ class Board:
     def _check_may_change(self, note: Note, caller: Caller) -> None:
         """Refuse a caller who may not change or remove a note."""
         if not self._may_change(note, caller):
-            raise invalid("not_allowed")
+            raise invalid("not_allowed" if note.sender else "not_allowed_no_sender")
 
     def _ends(self, note: Note) -> datetime:
         """Return when a note goes by itself."""
@@ -351,7 +351,11 @@ class Board:
         too_many = max(0, len(self._notes) + 1 - self._max_notes)
         first_to_go = self._first_to_go()
         if len(first_to_go) < too_many:
-            raise invalid("board_full", limit=str(self._max_notes))
+            raise invalid(
+                "board_full",
+                open=str(len(self._notes) - len(first_to_go)),
+                limit=str(self._max_notes),
+            )
         return tuple(first_to_go[:too_many])
 
     @callback

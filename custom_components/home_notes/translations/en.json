@@ -40,7 +40,7 @@
   },
   "exceptions": {
     "board_full": {
-      "message": "The board is full: all {limit} notes are still open. Remove one first, or raise the limit in the options of Home notes."
+      "message": "The board is full: {open} notes are open and the limit is {limit}."
     },
     "cannot_clear": {
       "message": "A note always has a {field}, so it can't be cleared."
@@ -76,7 +76,10 @@
       "message": "{field} isn't a time. Use one such as 2027-01-01 18:40:00."
     },
     "not_allowed": {
-      "message": "Only an administrator and the person who sent this note can change or remove it."
+      "message": "Only an administrator or the person who sent this note can change or remove it."
+    },
+    "not_allowed_no_sender": {
+      "message": "Only an administrator can change or remove this note, as no person sent it."
     },
     "not_loaded": {
       "message": "Home notes isn't set up, or it isn't loaded."
@@ -124,18 +127,18 @@
       "init": {
         "title": "Home notes",
         "data": {
-          "max_notes": "Most notes",
+          "max_notes": "Notes to keep at most",
           "done_hours": "Keep done notes for",
           "message_days": "Keep messages for",
           "untouched_days": "Keep untouched notes for",
           "restrict_changes": "Protect other people's notes"
         },
         "data_description": {
-          "max_notes": "When the board is full, the oldest done note makes room, then the oldest known one. If all of them are open, a new note is refused.",
-          "done_hours": "A done note goes by itself after this long.",
-          "message_days": "For messages sent without an end. It counts for new messages.",
-          "untouched_days": "A note without an end goes when nothing changed it for this long.",
-          "restrict_changes": "Only administrators and the person who sent a note can change or remove it. Automations still can."
+          "max_notes": "10 to 1,000. When the board is full, the oldest done note makes room, then the oldest known one. If all of them are open, a new note is refused. If you lower this, the done and known notes over it go at once.",
+          "done_hours": "1 to 720 hours. A done note goes by itself after this long.",
+          "message_days": "1 to 365 days. For messages sent without an end. It counts for new messages.",
+          "untouched_days": "1 to 365 days. A note without an end goes when nothing changed it for this long.",
+          "restrict_changes": "Only administrators and the person who sent a note can change or remove it. Notes sent by automations can then only be changed by administrators. Automations can still change every note."
         }
       }
     }

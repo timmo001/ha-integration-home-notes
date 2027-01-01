@@ -3,7 +3,6 @@
 from typing import Any, Final, override
 
 from homeassistant.config_entries import (
-    ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlowWithReload,
@@ -18,6 +17,7 @@ from homeassistant.helpers.selector import (
 )
 import probatio
 
+from . import HomeNotesConfigEntry
 from .const import (
     CONF_DONE_HOURS,
     CONF_MAX_NOTES,
@@ -72,7 +72,9 @@ class HomeNotesConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     @override
-    def async_get_options_flow(config_entry: ConfigEntry) -> HomeNotesOptionsFlow:
+    def async_get_options_flow(
+        config_entry: HomeNotesConfigEntry,
+    ) -> HomeNotesOptionsFlow:
         """Return the options flow."""
         return HomeNotesOptionsFlow()
 

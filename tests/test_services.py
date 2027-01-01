@@ -169,11 +169,11 @@ async def test_same_tag(
         "updated",
         "known",
         "updated",
-        "updated",
+        "reopened",
         "known",
-        "updated",
+        "reopened",
         "done",
-        "updated",
+        "reopened",
     ]
 
 

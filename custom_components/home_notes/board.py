@@ -433,4 +433,5 @@ def _event(old: Note, note: Note) -> NoteEvent:
             return NoteEvent.KNOWN
         if note.status is NoteStatus.DONE:
             return NoteEvent.DONE
+        return NoteEvent.REOPENED
     return NoteEvent.UPDATED

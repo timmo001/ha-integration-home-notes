@@ -78,5 +78,6 @@ class NoteEvent(StrEnum):
     UPDATED = "updated"
     KNOWN = "known"
     DONE = "done"
+    REOPENED = "reopened"
     REMOVED = "removed"
     EXPIRED = "expired"

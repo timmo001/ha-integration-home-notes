@@ -23,6 +23,7 @@
               "updated": "Updated",
               "known": "Known",
               "done": "Done",
+              "reopened": "Open again",
               "removed": "Removed",
               "expired": "Ended"
             }

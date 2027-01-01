@@ -30,6 +30,7 @@ async def test_entities(
         "updated",
         "known",
         "done",
+        "reopened",
         "removed",
         "expired",
     ]

@@ -1,0 +1,48 @@
+# Home notes for Home Assistant
+
+A Home Assistant custom integration (`custom_components/home_notes`) that keeps a board of notes. Anything can send one with an action, and the Home notes card reads the board over a WebSocket subscription.
+
+## Layout
+
+- `custom_components/home_notes/note.py`: a note, and the checks on every field a sender gives
+- `custom_components/home_notes/board.py`: the board: storage, the timer for the next note that ends, and the rules for tags, limits and who may change what
+- `custom_components/home_notes/services.py`: the actions, thin wrappers around the board
+- `custom_components/home_notes/websocket_api.py`: `home_notes/subscribe`
+- `tests/`: pytest with `pytest-homeassistant-custom-component`, through actions and the WebSocket rather than the board's own methods
+
+## The contract with the card
+
+The card lives in `timmo001/ha-card-home-notes`. Both repositories change together when one of these does:
+
+- **The note:** every key is always there, `null` when it isn't set, with times in UTC. `Note.as_dict` is what goes out. `default_end` stays in the store.
+- **The subscription:** `board` (`ready`, `restricted`, `notes`) first and on every load and unload, then `changed` (`notes`) and `removed` (`note_ids`), each with `version` and its name under `event`. The command is registered once, so an open card keeps working through a reload.
+- **The checks:** limits, links, icons, colors and the keys of `look`, in `note.py`. The card checks links and colors again.
+
+A new type of note adds fields and never changes what one means. A change to what's stored raises the version in `board.py` and migrates.
+
+## Stack
+
+- Python 3.14 and uv, pinned in `mise.toml`. `pyproject.toml` pins the dev dependencies exactly.
+- Ruff for linting and formatting, and mypy in strict mode. Follow Home Assistant Core's conventions: probatio schemas, translated exceptions, no `from __future__ import annotations`.
+- The oldest Home Assistant it works with is 2027.1, so the tests run on that. The test package has no release for it yet: `tests/core_2027_1.py` and the overrides in `pyproject.toml` bridge that, and go once it does.
+- The integration has no requirements of its own.
+
+## Checks
+
+- `mise run check` runs Ruff, mypy and the tests. Run it before a push. `mise run format` writes fixes.
+- `hk.pkl` is the pre-push hook: the shared Markdown, YAML, Actions and shell lints, plus Ruff. Install it once with `hk install`.
+- To try it on a dev Core, symlink `custom_components/home_notes` into the config's `custom_components/` and restart Core.
+
+## Rules
+
+- A note's text is never rendered as a template, and never put in an entity, a log or an event.
+- Errors a sender can cause are `ServiceValidationError`s with a translation, raised by `invalid` in `note.py`. That's why the action schemas leave the values to the board.
+- Everything here is public: examples use made-up homes only.
+- Say "Marketplace" and "custom repository" in text people read.
+
+## Rollout
+
+- Changes go straight to `main`, with a short imperative commit subject. Upkeep applies the dependency updates, following `renovate.json`.
+- `tooling.yml` records the Core release the integration was last reviewed against. Upkeep's drift job hands a newer one to an agent with the review note there; set `reviewed` once it's reviewed.
+- CI runs the mise `lint` and `test` tasks through the shared workflows in `timmo001/workflows`, pinned to a tag, plus Marketplace and hassfest validation.
+- A release is a published GitHub release. Bump `version` in `manifest.json` and `pyproject.toml` together.

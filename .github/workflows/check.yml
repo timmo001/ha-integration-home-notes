@@ -1,0 +1,29 @@
+---
+name: Check
+
+# yamllint disable-line rule:truthy
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    uses: timmo001/workflows/.github/workflows/run-mise-task.yml@f6523bc2bea9b07400ddc83cf7dbfc278f054c36 # 20261229.0
+    with:
+      task: lint
+      install-args: python uv
+  test:
+    uses: timmo001/workflows/.github/workflows/run-mise-task.yml@f6523bc2bea9b07400ddc83cf7dbfc278f054c36 # 20261229.0
+    with:
+      task: test
+      install-args: python uv

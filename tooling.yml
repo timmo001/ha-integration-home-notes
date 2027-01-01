@@ -1,0 +1,8 @@
+---
+# Tool releases this integration was last reviewed against. Upkeep's drift job
+# compares each with the newest release and hands a moved one to an agent to
+# review, with the note below.
+tools:
+  - repo: home-assistant/core
+    reviewed: 2027.1.0b0
+    review: Check the integration against the release's breaking changes and the developer blog. Cover Store (delayed saves, migration), the event and notify entities, service registration and translated exceptions, the websocket_api decorators and subscriptions, and options flows. Check the color names in note.py against the frontend's src/common/color/compute-color.ts. Raise homeassistant in hacs.json if the integration starts needing the release.

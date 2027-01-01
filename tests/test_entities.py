@@ -1,9 +1,10 @@
 """Test the entities."""
 
 from homeassistant.components.notify import DOMAIN as NOTIFY_DOMAIN
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import Context, HomeAssistant
 import pytest
-from pytest_homeassistant_custom_component.common import MockUser
+from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
 
 from .conftest import Call
 
@@ -65,3 +66,18 @@ async def test_entities(
         "Dinner" in str(state.as_dict()) or "Secret" in str(state.as_dict())
         for state in hass.states.async_all()
     )
+
+
+async def test_unavailable(
+    hass: HomeAssistant, init_integration: MockConfigEntry
+) -> None:
+    """Test that the entities are unavailable while there's no board."""
+
+    def unavailable() -> list[bool]:
+        return [state.state == STATE_UNAVAILABLE for state in hass.states.async_all()]
+
+    assert unavailable() == [False] * 4
+    await hass.config_entries.async_unload(init_integration.entry_id)
+    assert unavailable() == [True] * 4
+    await hass.config_entries.async_setup(init_integration.entry_id)
+    assert unavailable() == [False] * 4

@@ -41,7 +41,9 @@ rules:
     comment: Setup asks for nothing.
   entity-unavailable: done
   integration-owner: done
-  log-when-unavailable: done
+  log-when-unavailable:
+    status: exempt
+    comment: There's no device or service to lose. When the disk fails, Home Assistant tries again and logs each try itself.
   parallel-updates: done
   reauthentication-flow:
     status: exempt

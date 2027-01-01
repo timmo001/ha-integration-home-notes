@@ -21,6 +21,8 @@ permissions:
 jobs:
   marketplace:
     name: Marketplace Validate
+    # The action refuses private repositories
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

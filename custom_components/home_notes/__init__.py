@@ -1,6 +1,7 @@
 """Home notes: a board for the home that anything can send a note to."""
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
 from homeassistant.helpers import config_validation as cv
@@ -12,6 +13,13 @@ from .services import async_setup_services
 from .websocket_api import async_send_board, async_setup_websocket_api
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+PLATFORMS = [
+    Platform.BINARY_SENSOR,
+    Platform.EVENT,
+    Platform.NOTIFY,
+    Platform.SENSOR,
+]
 
 type HomeNotesConfigEntry = ConfigEntry[Board]
 
@@ -34,12 +42,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: HomeNotesConfigEntry) ->
             translation_domain=DOMAIN, translation_key="storage_unreadable"
         ) from err
     entry.runtime_data = board
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     async_send_board(hass, board)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: HomeNotesConfigEntry) -> bool:
     """Put the board away."""
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
     async_send_board(hass, None)
     await entry.runtime_data.async_unload()
     return True

@@ -7,6 +7,36 @@
       }
     }
   },
+  "entity": {
+    "binary_sensor": {
+      "needs_attention": {
+        "name": "Needs attention"
+      }
+    },
+    "event": {
+      "note": {
+        "name": "Note",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "added": "Added",
+              "updated": "Updated",
+              "known": "Known",
+              "done": "Done",
+              "removed": "Removed",
+              "expired": "Ended"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "open_notes": {
+        "name": "Open notes",
+        "unit_of_measurement": "notes"
+      }
+    }
+  },
   "exceptions": {
     "board_full": {
       "message": "The board is full: all {limit} notes are still open. Remove one first, or raise the limit in the options of Home notes."
@@ -73,6 +103,27 @@
     },
     "unknown_option": {
       "message": "{field} has to be one of: {options}."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Home notes",
+        "data": {
+          "max_notes": "Most notes",
+          "done_hours": "Keep done notes for",
+          "message_days": "Keep messages for",
+          "untouched_days": "Keep untouched notes for",
+          "restrict_changes": "Protect other people's notes"
+        },
+        "data_description": {
+          "max_notes": "When the board is full, the oldest done note makes room, then the oldest known one. If all of them are open, a new note is refused.",
+          "done_hours": "A done note goes by itself after this long.",
+          "message_days": "For messages sent without an end. It counts for new messages.",
+          "untouched_days": "A note without an end goes when nothing changed it for this long.",
+          "restrict_changes": "Only administrators and the person who sent a note can change or remove it. Automations still can."
+        }
+      }
     }
   },
   "selector": {

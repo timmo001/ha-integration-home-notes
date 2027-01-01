@@ -1,0 +1,197 @@
+---
+blueprint:
+  name: Note while something is true
+  description: >-
+    Puts a note on the Home notes board while something is going on, such as a
+    door that's open or a leak, and takes it away when it's over.
+
+
+    Mark the note as known if you don't need to see it. If you remove it while
+    it's still true, it can come back, for example after a restart.
+
+
+    For something measured, such as a temperature, make a Threshold helper
+    first and pick that here.
+  domain: automation
+  author: timmo001
+  source_url: https://github.com/timmo001/ha-integration-home-notes/blob/main/blueprints/automation/note_while_true.yaml
+  homeassistant:
+    min_version: 2027.1.0
+  input:
+    watched:
+      name: What to watch
+      description: A door, a leak sensor, an appliance or anything else with a state.
+      selector:
+        entity:
+    states:
+      name: When to show the note
+      description: >-
+        The note is there while it's in one of these states. Type another one if
+        yours isn't in the list.
+      default:
+        - "on"
+      selector:
+        select:
+          multiple: true
+          custom_value: true
+          options:
+            - label: On, open, wet or detected
+              value: "on"
+            - label: Off, closed, dry or clear
+              value: "off"
+            - label: Open (doors and covers)
+              value: open
+            - label: Unlocked
+              value: unlocked
+            - label: Home
+              value: home
+            - label: Away
+              value: not_home
+            - label: Unavailable
+              value: unavailable
+    wait:
+      name: Wait this long first
+      description: Leaves out the short ones, such as a door someone walks through.
+      default:
+        minutes: 0
+      selector:
+        duration:
+    title:
+      name: Title
+      description: What's going on, such as "Front door is open". Up to 120 characters.
+      selector:
+        text:
+    message:
+      name: Text
+      description: What it means for people at home, or what to do about it.
+      default: ""
+      selector:
+        text:
+          multiline: true
+    level:
+      name: How serious it is
+      default: warning
+      selector:
+        select:
+          options:
+            - label: Error
+              value: error
+            - label: Warning
+              value: warning
+            - label: Information
+              value: info
+            - label: Good news
+              value: success
+    when_over:
+      name: When it's over
+      default: remove
+      selector:
+        select:
+          options:
+            - label: Remove the note
+              value: remove
+            - label: Mark it as done, so people see it's over
+              value: done
+    more:
+      name: More options
+      icon: mdi:tune
+      collapsed: true
+      input:
+        skip_unavailable:
+          name: Ignore lost connections
+          description: >-
+            When the device can't be reached, the note stays as it is. Turn this
+            off to count that as over.
+          default: true
+          selector:
+            boolean:
+        category:
+          name: Category
+          description: >-
+            Lets a card or an automation pick out these notes, such as doors.
+            Only small letters, numbers and underscores.
+          default: ""
+          selector:
+            text:
+        icon:
+          name: Icon
+          default: ""
+          selector:
+            icon:
+        link:
+          name: Link
+          description: >-
+            A page to open from the note, such as /lovelace/doors or a web
+            address.
+          default: ""
+          selector:
+            text:
+
+# A newer change takes over from one that's still waiting
+mode: restart
+
+triggers:
+  - trigger: state
+    entity_id: !input watched
+    to: !input states
+    for: !input wait
+  - trigger: state
+    entity_id: !input watched
+    not_to: !input states
+  # What changed while Home Assistant was off, or when this was set up
+  - trigger: homeassistant
+    event: start
+    id: check
+  - trigger: event
+    event_type: automation_reloaded
+    id: check
+
+actions:
+  - variables:
+      watched: !input watched
+      wanted: !input states
+      skip_unavailable: !input skip_unavailable
+      when_over: !input when_over
+      # Its own for each automation, so they don't replace each other's notes
+      note_tag: "while_{{ (this.attributes.id | default(this.entity_id, true) | string)[:58] }}"
+  - if:
+      - condition: template
+        value_template: "{{ states(watched) in wanted }}"
+    then:
+      - if:
+          - condition: trigger
+            id: check
+        then:
+          - delay: !input wait
+      - action: home_notes.add_note
+        data:
+          type: alert
+          tag: "{{ note_tag }}"
+          title: !input title
+          message: !input message
+          level: !input level
+          category: !input category
+          icon: !input icon
+          link: !input link
+    else:
+      - condition: template
+        value_template: >-
+          {{ not (skip_unavailable and states(watched) in ['unavailable', 'unknown']) }}
+      - action: home_notes.get_notes
+        response_variable: board
+      - condition: template
+        value_template: >-
+          {{ board.notes | selectattr('tag', 'eq', note_tag)
+             | rejectattr('status', 'eq', 'done') | list | length > 0 }}
+      - if:
+          - condition: template
+            value_template: "{{ when_over == 'done' }}"
+        then:
+          - action: home_notes.update_note
+            data:
+              tag: "{{ note_tag }}"
+              status: done
+        else:
+          - action: home_notes.remove_note
+            data:
+              tag: "{{ note_tag }}"

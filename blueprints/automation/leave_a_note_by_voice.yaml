@@ -1,0 +1,121 @@
+---
+blueprint:
+  name: Leave a note by voice
+  description: >-
+    Say "Leave a note that dinner is at seven" to a voice assistant, and it goes
+    on the Home notes board as a message.
+
+
+    This is for Home Assistant's own assistant. One that uses a language model
+    can leave and read notes without it, once the Home notes notify entity is
+    exposed to it.
+  domain: automation
+  author: timmo001
+  source_url: https://github.com/timmo001/ha-integration-home-notes/blob/main/blueprints/automation/leave_a_note_by_voice.yaml
+  homeassistant:
+    min_version: 2027.1.0
+  input:
+    sentences:
+      name: What to say
+      description: >-
+        {note} is the note itself. Words in [brackets] can be left out, and
+        (this|that) means either one. Write them in the language you speak to
+        your assistant.
+      default:
+        - "(leave|write|make|add) a note [(that|saying|to say)] {note}"
+      selector:
+        text:
+          multiple: true
+    stays:
+      name: How long the note stays
+      default:
+        days: 1
+      selector:
+        duration:
+          enable_day: true
+    reply:
+      name: What it answers
+      default: I've left your note
+      selector:
+        text:
+    reply_failed:
+      name: What it answers when it didn't work
+      default: Sorry, I couldn't leave your note
+      selector:
+        text:
+    announce_on:
+      name: Say it out loud too
+      description: >-
+        The voice assistants that say the note right away. Leave this empty to
+        only put it on the board. The one you're talking to is skipped.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: assist_satellite
+              supported_features:
+                - assist_satellite.AssistSatelliteEntityFeature.ANNOUNCE
+
+mode: parallel
+
+triggers:
+  - trigger: conversation
+    command: !input sentences
+    id: said
+  # The announcement runs by itself, as the answer waits for the other run
+  - trigger: event
+    event_type: home_notes_announce
+    id: announce
+
+actions:
+  - variables:
+      announce_on: !input announce_on
+  - if:
+      - condition: trigger
+        id: said
+    then:
+      - set_conversation_response: !input reply_failed
+      # Built as one piece, so the words stay as they were said: on its own,
+      # "12" would turn into a number
+      - action: home_notes.add_note
+        continue_on_error: true
+        data: >-
+          {% set words = trigger.slots.note | trim %}
+          {% set speaker = device_attr(trigger.device_id, 'name_by_user')
+             or device_attr(trigger.device_id, 'name') if trigger.device_id else none %}
+          {{ {
+            'type': 'message',
+            'message': words[:1] | upper ~ words[1:],
+            'source': speaker[:64] if speaker else none,
+            'expires_in': stays
+          } }}
+        response_variable: added
+      - condition: template
+        value_template: "{{ added is defined }}"
+      - set_conversation_response: !input reply
+      - condition: template
+        value_template: "{{ announce_on | length > 0 }}"
+      # Only the note's ID, as events are kept in the history
+      - event: home_notes_announce
+        event_data:
+          automation: "{{ this.entity_id }}"
+          note_id: "{{ added.note_id }}"
+          skip: "{{ trigger.satellite_id }}"
+    else:
+      - condition: template
+        value_template: "{{ trigger.event.data.automation == this.entity_id }}"
+      - action: home_notes.get_notes
+        response_variable: board
+      - variables:
+          found: "{{ board.notes | selectattr('note_id', 'eq', trigger.event.data.note_id) | list }}"
+          speakers: "{{ announce_on | reject('eq', trigger.event.data.skip) | list }}"
+      - condition: template
+        value_template: "{{ found | length > 0 and speakers | length > 0 }}"
+      - action: assist_satellite.announce
+        target:
+          entity_id: "{{ speakers }}"
+        data: "{{ {'message': found[0].message} }}"
+
+variables:
+  stays: !input stays

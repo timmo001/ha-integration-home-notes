@@ -1,0 +1,230 @@
+---
+blueprint:
+  name: Pass notes on
+  description: >-
+    Sends new notes from the Home notes board to phones, or says them out loud.
+
+
+    It only does this once for each note, not when a note is changed or sent
+    again. Nothing happens until you pick a phone or a speaker.
+  domain: automation
+  author: timmo001
+  source_url: https://github.com/timmo001/ha-integration-home-notes/blob/main/blueprints/automation/pass_notes_on.yaml
+  homeassistant:
+    min_version: 2027.1.0
+  input:
+    which:
+      name: Which notes
+      icon: mdi:note-multiple
+      input:
+        levels:
+          name: How serious
+          description: >-
+            Messages from people are information, unless their sender picked
+            something else.
+          default:
+            - error
+            - warning
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Errors
+                  value: error
+                - label: Warnings
+                  value: warning
+                - label: Information
+                  value: info
+                - label: Good news
+                  value: success
+        categories:
+          name: Categories
+          description: >-
+            Only notes with one of these categories, such as doors. Leave this
+            empty for all notes.
+          default: []
+          selector:
+            text:
+              multiple: true
+    where:
+      name: Where they go
+      icon: mdi:cellphone-sound
+      input:
+        phones:
+          name: Phones
+          description: Phones and tablets with the Home Assistant app.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: notify
+                  integration: mobile_app
+        voice_assistants:
+          name: Voice assistants
+          description: Speakers you talk to, which say the note out loud.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: assist_satellite
+                  supported_features:
+                    - assist_satellite.AssistSatelliteEntityFeature.ANNOUNCE
+        media_players:
+          name: Other speakers
+          description: These need a voice too, below. What they're playing may stop.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: media_player
+        voice:
+          name: Voice for the other speakers
+          description: The text-to-speech that reads the note.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: tts
+    quiet:
+      name: Quiet hours
+      icon: mdi:weather-night
+      description: >-
+        Notes that come in during quiet hours are only on the board. They aren't
+        passed on later. With the same time twice there are no quiet hours.
+      input:
+        quiet_from:
+          name: From
+          default: "00:00:00"
+          selector:
+            time:
+        quiet_to:
+          name: Until
+          default: "00:00:00"
+          selector:
+            time:
+        errors_anyway:
+          name: Pass errors on anyway
+          description: For what can't wait until the morning, such as a leak.
+          default: false
+          selector:
+            boolean:
+    more:
+      name: More options
+      icon: mdi:tune
+      collapsed: true
+      input:
+        note_event:
+          name: Home notes event
+          description: Only change this if you renamed the entity.
+          default: event.home_notes_note
+          selector:
+            entity:
+              filter:
+                - domain: event
+                  integration: home_notes
+
+# One after the other, so speakers don't talk over themselves
+mode: queued
+max: 50
+
+triggers:
+  - trigger: event.received
+    target:
+      entity_id: !input note_event
+    options:
+      event_type:
+        - added
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ (phones or voice_assistants or (media_players and voice)) | length > 0 }}
+  - condition: template
+    value_template: "{{ trigger.to_state.attributes.level in levels }}"
+  - condition: template
+    value_template: >-
+      {{ not categories or trigger.to_state.attributes.category in categories }}
+  - condition: or
+    conditions:
+      - condition: template
+        value_template: "{{ quiet_from == quiet_to }}"
+      - condition: template
+        value_template: >-
+          {{ errors_anyway and trigger.to_state.attributes.level == 'error' }}
+      - condition: not
+        conditions:
+          - condition: time
+            after: !input quiet_from
+            before: !input quiet_to
+
+actions:
+  # The event has no text, so read it from the board
+  - action: home_notes.get_notes
+    data:
+      status:
+        - open
+    response_variable: board
+  - variables:
+      found: >-
+        {{ board.notes
+           | selectattr('note_id', 'eq', trigger.to_state.attributes.note_id) | list }}
+  - condition: template
+    value_template: "{{ found | length > 0 }}"
+  # The data is built as one piece, so the words stay as they were written: on
+  # its own, a note that says "12" would turn into a number
+  - parallel:
+      - if:
+          - condition: template
+            value_template: "{{ phones | length > 0 }}"
+        then:
+          - repeat:
+              for_each: "{{ phones }}"
+              sequence:
+                - action: notify.send_message
+                  continue_on_error: true
+                  target:
+                    entity_id: "{{ repeat.item }}"
+                  data: >-
+                    {% set note = found[0] %}
+                    {{ {'title': note.title, 'message': note.message}
+                       if note.title and note.message
+                       else {'message': note.title or note.message} }}
+      - if:
+          - condition: template
+            value_template: "{{ voice_assistants | length > 0 }}"
+        then:
+          - action: assist_satellite.announce
+            continue_on_error: true
+            target:
+              entity_id: "{{ voice_assistants }}"
+            data: >-
+              {{ {'message': [found[0].title, found[0].message] | select | join('. ')} }}
+      - if:
+          - condition: template
+            value_template: "{{ media_players | length > 0 and voice != '' }}"
+        then:
+          - action: tts.speak
+            continue_on_error: true
+            target:
+              entity_id: "{{ voice }}"
+            # Not cached, so the words aren't kept in a file
+            data: >-
+              {{ {
+                'media_player_entity_id': media_players,
+                'message': [found[0].title, found[0].message] | select | join('. '),
+                'cache': false
+              } }}
+
+variables:
+  levels: !input levels
+  categories: !input categories
+  phones: !input phones
+  voice_assistants: !input voice_assistants
+  media_players: !input media_players
+  voice: !input voice
+  quiet_from: !input quiet_from
+  quiet_to: !input quiet_to
+  errors_anyway: !input errors_anyway

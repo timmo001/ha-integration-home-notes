@@ -13,6 +13,7 @@ A Home Assistant custom integration (`custom_components/home_notes`) that keeps 
 - `custom_components/home_notes/llm.py`: the two tools for Assist, offered when the notify entity is exposed to the assistant
 - `custom_components/home_notes/diagnostics.py`: counts and settings, never a note's words, tag, source or sender
 - `custom_components/home_notes/quality_scale.yaml`: where each rule stands. Hassfest only checks the format for a custom integration, so check a rule yourself before it's `done`
+- `blueprints/automation/`: the three blueprints. People import them by URL, so don't rename or move one. Build an action's `data` as one template when it has a note's text, or "12" turns into a number
 - `tests/`: pytest with `pytest-homeassistant-custom-component`, through actions and the WebSocket rather than the board's own methods
 
 ## The contract with the card

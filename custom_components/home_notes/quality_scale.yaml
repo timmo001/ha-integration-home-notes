@@ -41,9 +41,7 @@ rules:
     comment: Setup asks for nothing.
   entity-unavailable: done
   integration-owner: done
-  log-when-unavailable:
-    status: exempt
-    comment: The notes are kept in Home Assistant, so there's no connection to lose.
+  log-when-unavailable: done
   parallel-updates: done
   reauthentication-flow:
     status: exempt

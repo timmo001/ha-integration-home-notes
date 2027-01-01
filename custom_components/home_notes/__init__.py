@@ -6,9 +6,10 @@ from typing import Final
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
+from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util.hass_dict import HassKey
 
 from .board import Board, BoardStore
 from .const import DOMAIN
@@ -27,6 +28,9 @@ PLATFORMS = [
 ]
 
 ISSUE_NOTES_UNREADABLE: Final = "notes_unreadable"
+
+# There while the disk fails, so that the log says when it's over
+DATA_DISK_FAILED: HassKey[bool] = HassKey(f"{DOMAIN}_disk_failed")
 
 type HomeNotesConfigEntry = ConfigEntry[Board]
 
@@ -57,6 +61,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: HomeNotesConfigEntry) -
 
 async def async_remove_entry(hass: HomeAssistant, entry: HomeNotesConfigEntry) -> None:
     """Remove the stored notes."""
+    hass.data.pop(DATA_DISK_FAILED, None)
     await BoardStore(hass).async_remove()
     ir.async_delete_issue(hass, DOMAIN, ISSUE_NOTES_UNREADABLE)
 
@@ -69,7 +74,8 @@ async def _async_load_board(hass: HomeAssistant, entry: HomeNotesConfigEntry) ->
     except (HomeAssistantError, KeyError, TypeError, ValueError) as err:
         if isinstance(err.__cause__, OSError):
             # The disk failed, which says nothing about the notes
-            raise ConfigEntryError(
+            hass.data[DATA_DISK_FAILED] = True
+            raise ConfigEntryNotReady(
                 translation_domain=DOMAIN, translation_key="storage_unreadable"
             ) from err
         kept_as = await BoardStore(hass).async_set_aside()
@@ -91,4 +97,6 @@ async def _async_load_board(hass: HomeAssistant, entry: HomeNotesConfigEntry) ->
             translation_placeholders={"file": kept_as, "original": DOMAIN},
         )
         return Board(hass, entry.options)
+    if hass.data.pop(DATA_DISK_FAILED, False):
+        _LOGGER.info("The stored notes can be read again")
     return board

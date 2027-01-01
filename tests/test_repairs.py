@@ -2,15 +2,21 @@
 
 from http import HTTPStatus
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
 from custom_components.home_notes import ISSUE_NOTES_UNREADABLE
@@ -26,14 +32,11 @@ def hass_storage() -> dict[str, Any]:
 
 
 @pytest.fixture
-def hass_config_dir(hass_tmp_config_dir: str, stored: dict[str, Any] | None) -> str:
-    """Start with stored notes, or with something there that can't be opened."""
+def hass_config_dir(hass_tmp_config_dir: str, stored: dict[str, Any]) -> str:
+    """Start with stored notes."""
     path = Path(hass_tmp_config_dir, ".storage", DOMAIN)
     path.parent.mkdir()
-    if stored is None:
-        path.mkdir()
-    else:
-        path.write_text(json.dumps(stored))
+    path.write_text(json.dumps(stored))
     return hass_tmp_config_dir
 
 
@@ -93,15 +96,48 @@ async def test_unreadable_notes(
     assert kept.exists()
 
 
-@pytest.mark.parametrize("stored", [None])
+@pytest.mark.parametrize(
+    "stored", [{"version": 1, "minor_version": 2, "data": {"notes": []}}]
+)
 async def test_disk_fails(
     hass: HomeAssistant,
     issue_registry: ir.IssueRegistry,
     mock_config_entry: MockConfigEntry,
+    call: Call,
+    get_note: Call,
+    freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Test that the file is left alone when it's the disk that fails."""
+    """Test that a failing disk is tried again, and the log says when it's over."""
+    caplog.set_level(logging.INFO)
     mock_config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await call("add_note", title="Stays")
+    await hass.config_entries.async_unload(mock_config_entry.entry_id)
+
+    async def retry() -> None:
+        freezer.tick(60)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    # A folder in place of the file can't be opened
+    (file,) = stored_files(hass)
+    notes = file.read_bytes()
+    file.unlink()
+    file.mkdir()
     assert not await hass.config_entries.async_setup(mock_config_entry.entry_id)
-    assert mock_config_entry.state is ConfigEntryState.SETUP_ERROR
-    assert [file.name for file in stored_files(hass)] == [DOMAIN]
+    await retry()
+    assert mock_config_entry.state is ConfigEntryState.SETUP_RETRY
+    assert hass.states.get("sensor.home_notes_open_notes").state == STATE_UNAVAILABLE
+    assert stored_files(hass) == [file]
     assert not issue_registry.async_get_issue(DOMAIN, ISSUE_NOTES_UNREADABLE)
+    assert "The stored notes can't be read" in caplog.text
+    assert "can be read again" not in caplog.text
+
+    file.rmdir()
+    file.write_bytes(notes)
+    await retry()
+    assert mock_config_entry.state is ConfigEntryState.LOADED
+    assert (await get_note())["title"] == "Stays"
+    await hass.config_entries.async_reload(mock_config_entry.entry_id)
+    assert caplog.text.count("The stored notes can be read again") == 1

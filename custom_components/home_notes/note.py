@@ -70,10 +70,14 @@ HEX_COLOR_PATTERN: Final = re.compile(r"#[0-9a-fA-F]{6}")
 ICON_PATTERN: Final = re.compile(r"[a-zA-Z0-9_-]+:[a-zA-Z0-9_-]+")
 # Browsers drop tabs and line breaks from an address, so "/<tab>/host" would
 # leave Home Assistant. Spaces and control characters are refused anywhere
+# An @ before the path means there's a name or a password in it
 LINK_PATTERN: Final = re.compile(
-    r"(?:/(?![/\\])|https?://[^\s\x00-\x1f\x7f/\\?#])[^\s\x00-\x1f\x7f]*",
+    r"(?:/(?![/\\])|https?://(?![^/\\?#]*@)[^\s\x00-\x1f\x7f/\\?#])"
+    r"[^\s\x00-\x1f\x7f]*",
     re.IGNORECASE,
 )
+LINK_LIMIT: Final = 2000
+ICON_LIMIT: Final = 64
 
 
 class Sender(TypedDict):
@@ -196,6 +200,12 @@ def clean_fields(data: Mapping[str, Any]) -> dict[str, Any]:
     return cleaned
 
 
+def clean_filter(field: str, value: Any) -> list[Any]:
+    """Check what notes are picked by: one value or a list. Empty means all."""
+    clean = _CLEANERS[NoteField(field)]
+    return [clean(field, item) for item in cv.ensure_list(value) if not is_empty(item)]
+
+
 def _option(field: str, value: Any) -> StrEnum:
     """Return one of a field's options."""
     options = OPTIONS[field]
@@ -215,17 +225,26 @@ def _text(field: str, value: Any) -> str:
     if field != NoteField.MESSAGE:
         # One line
         text = " ".join(text.split())
-    if len(text) > (limit := TEXT_LIMITS[NoteField(field)]):
-        raise invalid("too_long", field=field, limit=str(limit))
+    _check_length(field, text, TEXT_LIMITS[NoteField(field)])
     return text
 
 
-def _pattern(pattern: re.Pattern[str], key: str) -> Callable[[str, Any], str]:
+def _check_length(field: str, text: str, limit: int) -> None:
+    """Refuse a text that's too long."""
+    if len(text) > limit:
+        raise invalid("too_long", field=field, limit=f"{limit:,}")
+
+
+def _pattern(
+    pattern: re.Pattern[str], key: str, limit: int | None = None
+) -> Callable[[str, Any], str]:
     """Return a check that a text fits a pattern."""
 
-    def check(_field: str, value: Any) -> str:
+    def check(field: str, value: Any) -> str:
         if not isinstance(value, str) or not pattern.fullmatch(value):
             raise invalid(key)
+        if limit:
+            _check_length(field, value, limit)
         return value
 
     return check
@@ -257,6 +276,9 @@ def _number(field: str, value: Any) -> float:
 
 def _time(field: str, value: Any) -> datetime:
     """Return a time in UTC. One without a time zone is in the home's."""
+    # A date without a time is the end of that day. YAML gives it as a date
+    if day := dt_util.parse_date(str(value).strip()):
+        value = f"{day} 23:59:59"
     try:
         return dt_util.as_utc(cv.datetime(value))
     except (probatio.Invalid, OverflowError) as err:
@@ -265,12 +287,7 @@ def _time(field: str, value: Any) -> datetime:
 
 def _expires_at(field: str, value: Any) -> datetime | str:
     """Return when a note ends, or that it never does."""
-    if value == NEVER:
-        return NEVER
-    # A date without a time is the end of that day. YAML gives it as a date
-    if day := dt_util.parse_date(str(value).strip()):
-        value = f"{day} 23:59:59"
-    return _time(field, value)
+    return NEVER if value == NEVER else _time(field, value)
 
 
 def _expires_in(field: str, value: Any) -> datetime:
@@ -325,7 +342,7 @@ LOOK: Final[dict[str, Callable[[Any], bool]]] = {
 def _look(_field: str, value: Any) -> dict[str, Any] | None:
     """Return a note's own look."""
     if not isinstance(value, dict):
-        raise invalid("invalid_look", setting=str(value), keys=", ".join(LOOK))
+        raise invalid("look_without_settings", keys=", ".join(LOOK))
     for key, setting in value.items():
         if key not in LOOK or not LOOK[key](setting):
             raise invalid("invalid_look", setting=str(key), keys=", ".join(LOOK))
@@ -340,8 +357,8 @@ _CLEANERS: Final[dict[NoteField, Callable[[str, Any], Any]]] = {
     NoteField.EXPIRES_AT: _expires_at,
     NoteField.EXPIRES_IN: _expires_in,
     NoteField.ENDS_AT: _time,
-    NoteField.LINK: _pattern(LINK_PATTERN, "invalid_link"),
-    NoteField.ICON: _pattern(ICON_PATTERN, "invalid_icon"),
+    NoteField.LINK: _pattern(LINK_PATTERN, "invalid_link", LINK_LIMIT),
+    NoteField.ICON: _pattern(ICON_PATTERN, "invalid_icon", ICON_LIMIT),
     NoteField.COLOR: _color,
     NoteField.LOOK: _look,
 }

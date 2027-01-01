@@ -61,7 +61,7 @@
       "message": "The icon has to look like mdi:door-open."
     },
     "invalid_link": {
-      "message": "The link has to be a path in Home Assistant that starts with one /, or an http:// or https:// address, without spaces."
+      "message": "The link has to be a path in Home Assistant that starts with one /, or an http:// or https:// address, without spaces and without a name or a password."
     },
     "invalid_look": {
       "message": "The look can't have {setting}, or not with that value. It takes: {keys}."
@@ -74,6 +74,9 @@
     },
     "invalid_time": {
       "message": "{field} isn't a time. Use one such as 2027-01-01 18:40:00."
+    },
+    "look_without_settings": {
+      "message": "The look has to be a set of settings, such as box: outlined. It takes: {keys}."
     },
     "not_allowed": {
       "message": "Only an administrator or the person who sent this note can change or remove it."
@@ -147,7 +150,7 @@
     "level": {
       "options": {
         "error": "Error",
-        "info": "Info",
+        "info": "Information",
         "success": "Success",
         "warning": "Warning"
       }
@@ -186,7 +189,7 @@
         },
         "level": {
           "name": "Level",
-          "description": "How serious it is. Info if you leave it out."
+          "description": "How serious it is. Information if you leave it out."
         },
         "status": {
           "name": "Status",
@@ -206,7 +209,7 @@
         },
         "expires_in": {
           "name": "Ends in",
-          "description": "How long the note stays. Use this or Ends at."
+          "description": "How long the note stays. A plain number is seconds. Use this or Ends at."
         },
         "expires_at": {
           "name": "Ends at",
@@ -222,11 +225,11 @@
         },
         "ends_at": {
           "name": "Finishes at",
-          "description": "When what the note is about finishes. The note itself stays."
+          "description": "When what the note is about finishes. A date without a time is the end of that day. The note itself stays."
         },
         "link": {
           "name": "Link",
-          "description": "What opens from the note: a path in Home Assistant that starts with /, or an http:// or https:// address."
+          "description": "What opens from the note: a path in Home Assistant that starts with /, or an http:// or https:// address. Up to 2,000 characters, without a name or a password."
         },
         "link_label": {
           "name": "Link text",
@@ -234,7 +237,7 @@
         },
         "icon": {
           "name": "Icon",
-          "description": "An icon for this note, in place of the one for its type and level."
+          "description": "An icon for this note, in place of the one for its type and level. Up to 64 characters."
         },
         "color": {
           "name": "Color",
@@ -266,7 +269,7 @@
     },
     "remove_done_notes": {
       "name": "Remove done notes",
-      "description": "Removes every done note you may remove."
+      "description": "Removes every done note you may remove. When notes are protected, it leaves other people's."
     },
     "remove_note": {
       "name": "Remove note",
@@ -324,7 +327,7 @@
         },
         "expires_in": {
           "name": "Ends in",
-          "description": "How long the note stays. Use this or Ends at."
+          "description": "How long the note stays. A plain number is seconds. Use this or Ends at."
         },
         "expires_at": {
           "name": "Ends at",
@@ -340,11 +343,11 @@
         },
         "ends_at": {
           "name": "Finishes at",
-          "description": "When what the note is about finishes. The note itself stays."
+          "description": "When what the note is about finishes. A date without a time is the end of that day. The note itself stays."
         },
         "link": {
           "name": "Link",
-          "description": "What opens from the note: a path in Home Assistant that starts with /, or an http:// or https:// address."
+          "description": "What opens from the note: a path in Home Assistant that starts with /, or an http:// or https:// address. Up to 2,000 characters, without a name or a password."
         },
         "link_label": {
           "name": "Link text",
@@ -352,7 +355,7 @@
         },
         "icon": {
           "name": "Icon",
-          "description": "An icon for this note, in place of the one for its type and level."
+          "description": "An icon for this note, in place of the one for its type and level. Up to 64 characters."
         },
         "color": {
           "name": "Color",

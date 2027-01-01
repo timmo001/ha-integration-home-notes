@@ -30,13 +30,13 @@ blueprint:
             select:
               multiple: true
               options:
-                - label: Errors
+                - label: Error
                   value: error
-                - label: Warnings
+                - label: Warning
                   value: warning
                 - label: Information
                   value: info
-                - label: Good news
+                - label: Success
                   value: success
         categories:
           name: Categories

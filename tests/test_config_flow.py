@@ -47,5 +47,5 @@ async def test_options(
     await hass.async_block_till_done()
     for _ in range(9):
         await call("add_note", title="a")
-    with pytest.raises(Exception, match="all 10 notes are still open"):
+    with pytest.raises(Exception, match="10 notes are open and the limit is 10"):
         await call("add_note", title="a")

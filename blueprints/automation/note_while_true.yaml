@@ -80,7 +80,7 @@ blueprint:
               value: warning
             - label: Information
               value: info
-            - label: Good news
+            - label: Success
               value: success
     when_over:
       name: When it's over

@@ -70,7 +70,7 @@ def event_types(updates: list[BoardUpdate]) -> list[str]:
             {"title": "a", "expires_in": 60, "expires_at": "2100-01-01T00:00:00Z"},
             "two_ends",
         ),
-        ({"title": "a", "look": "plain"}, "invalid_look"),
+        ({"title": "a", "look": "plain"}, "look_without_settings"),
         ({"title": "a", "look": {"buttons": ["done"]}}, "invalid_look"),
         ({"title": "a", "look": {"color": "url(//example.com)"}}, "invalid_look"),
         ({"title": "a", "look": {"text_lines": True}}, "invalid_look"),

@@ -226,14 +226,14 @@ Puts a note on the board. Every field is optional, but a note needs a title or a
 | `tag` | A name you pick, in up to 64 characters. A note with the same tag takes its place |
 | `category` | A word for what it's about, such as `doors`. Up to 32 characters: a to z, 0 to 9 and _. The card can group by it |
 | `source` | What sent it, such as `Washing machine`, in up to 64 characters. It's shown in place of a person |
-| `expires_in` | How long the note stays, such as `"02:00:00"`. Send the same note again and it stays for longer |
+| `expires_in` | How long the note stays, such as `"02:00:00"`. A plain number is seconds. Send the same note again and it stays for longer |
 | `expires_at` | When the note goes. A date without a time is the end of that day, and `never` means it has no end. Use this or `expires_in` |
 | `progress` | How far it is |
 | `progress_max` | The number that means it's finished, 100 by default |
-| `ends_at` | When what the note is about finishes, such as a wash. The note itself stays |
-| `link` | What opens from the note: a path that starts with `/`, or an `http://` or `https://` address |
+| `ends_at` | When what the note is about finishes, such as a wash. A date without a time is the end of that day. The note itself stays |
+| `link` | What opens from the note: a path that starts with `/`, or an `http://` or `https://` address, in up to 2,000 characters. An address with a name or a password in it is refused |
 | `link_label` | What the link says, in up to 24 characters |
-| `icon` | An icon such as `mdi:door-open` |
+| `icon` | An icon such as `mdi:door-open`, in up to 64 characters |
 | `color` | A theme color such as `amber`, or one like `#ff8800` |
 | `look` | How the card draws this note, with the options of the [card's look](https://github.com/timmo001/ha-card-home-notes#look) except `buttons` and `show_buttons` |
 
@@ -247,11 +247,11 @@ Removes a note for everyone, by `note_id` or `tag`.
 
 ### Remove done notes: `home_notes.remove_done_notes`
 
-Removes every done note you may remove. It has no fields.
+Removes every done note you may remove. When notes are protected, it leaves other people's. It has no fields.
 
 ### Get notes: `home_notes.get_notes`
 
-Answers with the notes on the board, under `notes`. Narrow it down with `status`, `type` and `category`, each one value or a list.
+Answers with the notes on the board, under `notes`. Narrow it down with `status`, `type` and `category`, each one value or a list. An empty list means all.
 
 ```yaml
 action: home_notes.get_notes

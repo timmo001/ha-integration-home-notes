@@ -14,8 +14,8 @@ from homeassistant.helpers import config_validation as cv
 import probatio
 
 from .board import Board, async_get_caller
-from .const import DOMAIN, NoteField, NoteStatus, NoteType
-from .note import Note, invalid
+from .const import DOMAIN, NoteField
+from .note import Note, clean_filter, invalid
 
 if TYPE_CHECKING:
     from . import HomeNotesConfigEntry
@@ -52,15 +52,8 @@ REMOVE_NOTE_SCHEMA: Final = probatio.Schema(
 )
 GET_NOTES_SCHEMA: Final = probatio.Schema(
     {
-        probatio.Optional(NoteField.STATUS.value): probatio.All(
-            cv.ensure_list, [probatio.Coerce(NoteStatus)]
-        ),
-        probatio.Optional(NoteField.TYPE.value): probatio.All(
-            cv.ensure_list, [probatio.Coerce(NoteType)]
-        ),
-        probatio.Optional(NoteField.CATEGORY.value): probatio.All(
-            cv.ensure_list, [cv.string]
-        ),
+        probatio.Optional(field.value): object
+        for field in (NoteField.STATUS, NoteField.TYPE, NoteField.CATEGORY)
     }
 )
 
@@ -111,11 +104,15 @@ async def _remove_done_notes(call: ServiceCall) -> None:
 @callback
 def _get_notes(call: ServiceCall) -> ServiceResponse:
     """Return the notes that fit."""
+    filters = {field: clean_filter(field, value) for field, value in call.data.items()}
     return {
         "notes": [
             note
             for note in map(Note.as_dict, get_board(call.hass).notes)
-            if all(note[field] in allowed for field, allowed in call.data.items())
+            if all(
+                not allowed or note[field] in allowed
+                for field, allowed in filters.items()
+            )
         ]
     }
 

@@ -1,0 +1,158 @@
+---
+add_note:
+  fields:
+    title: &title
+      example: Front door is open
+      selector:
+        text:
+    message: &message
+      example: Since 18:02.
+      selector:
+        text:
+          multiline: true
+    type: &type
+      example: alert
+      selector:
+        select:
+          translation_key: type
+          options:
+            - alert
+            - progress
+            - message
+    level: &level
+      example: warning
+      selector:
+        select:
+          translation_key: level
+          options:
+            - error
+            - warning
+            - info
+            - success
+    status:
+      example: open
+      selector:
+        select:
+          translation_key: status
+          options:
+            - open
+            - known
+    tag:
+      example: front_door
+      selector:
+        text:
+    category: &category
+      example: doors
+      selector:
+        text:
+    source: &source
+      example: Washing machine
+      selector:
+        text:
+    expires_in: &expires_in
+      example: "02:00:00"
+      selector:
+        duration:
+          enable_day: true
+    expires_at: &expires_at
+      example: "2027-01-01 21:00:00"
+      selector:
+        datetime:
+    progress: &progress
+      example: 72
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          step: any
+          mode: box
+    progress_max: &progress_max
+      example: 100
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          step: any
+          mode: box
+    ends_at: &ends_at
+      example: "2027-01-01 18:40:00"
+      selector:
+        datetime:
+    link: &link
+      example: /lovelace/home
+      selector:
+        text:
+    link_label: &link_label
+      example: Show doors
+      selector:
+        text:
+    icon: &icon
+      example: mdi:door-open
+      selector:
+        icon:
+    color: &color
+      example: amber
+      selector:
+        ui_color:
+    look: &look
+      example: '{"box": "outlined"}'
+      selector:
+        object:
+update_note:
+  fields:
+    note_id:
+      example: 01KE0000000000000000000000
+      selector:
+        text:
+    tag:
+      example: front_door
+      selector:
+        text:
+    status:
+      example: done
+      selector:
+        select:
+          translation_key: status
+          options:
+            - open
+            - known
+            - done
+    title: *title
+remove_note:
+  fields:
+    note_id:
+      example: 01KE0000000000000000000000
+      selector:
+        text:
+    tag:
+      example: front_door
+      selector:
+        text:
+remove_done_notes:
+get_notes:
+  fields:
+    status:
+      example: done
+      selector:
+        select:
+          translation_key: status
+          multiple: true
+          options:
+            - open
+            - known
+            - done
+    type:
+      example: alert
+      selector:
+        select:
+          translation_key: type
+          multiple: true
+          options:
+            - alert
+            - progress
+            - message
+    category:
+      example: doors
+      selector:
+        text:
+          multiple: true

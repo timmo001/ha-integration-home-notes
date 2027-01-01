@@ -1,0 +1,9 @@
+{
+  "services": {
+    "add_note": { "service": "mdi:note-plus" },
+    "get_notes": { "service": "mdi:note-search" },
+    "remove_done_notes": { "service": "mdi:broom" },
+    "remove_note": { "service": "mdi:note-minus" },
+    "update_note": { "service": "mdi:note-edit" }
+  }
+}

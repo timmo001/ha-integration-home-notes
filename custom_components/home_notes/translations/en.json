@@ -1,0 +1,300 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Home notes",
+        "description": "Add a board that automations, scripts, agents and people can send notes to."
+      }
+    }
+  },
+  "exceptions": {
+    "board_full": {
+      "message": "The board is full: all {limit} notes are still open. Remove one first, or raise the limit in the options of Home notes."
+    },
+    "cannot_clear": {
+      "message": "A note always has a {field}, so it can't be cleared."
+    },
+    "end_in_past": {
+      "message": "The note would have ended already. Give a time that's still to come."
+    },
+    "invalid_category": {
+      "message": "A category has up to 32 characters: a to z, 0 to 9 and _."
+    },
+    "invalid_color": {
+      "message": "The color has to be a theme color, such as amber, or a hex color, such as #ff8800."
+    },
+    "invalid_duration": {
+      "message": "{field} isn't a length of time. Use one such as 02:00:00."
+    },
+    "invalid_icon": {
+      "message": "The icon has to look like mdi:door-open."
+    },
+    "invalid_link": {
+      "message": "The link has to be a path in Home Assistant that starts with one /, or an http:// or https:// address, without spaces."
+    },
+    "invalid_look": {
+      "message": "The look can't have {setting}, or not with that value. It takes: {keys}."
+    },
+    "invalid_number": {
+      "message": "{field} has to be a number that isn't negative. progress_max can't be 0 either."
+    },
+    "invalid_text": {
+      "message": "{field} has to be text."
+    },
+    "invalid_time": {
+      "message": "{field} isn't a time. Use one such as 2027-01-01 18:40:00."
+    },
+    "not_allowed": {
+      "message": "Only an administrator and the person who sent this note can change or remove it."
+    },
+    "not_loaded": {
+      "message": "Home notes isn't set up, or it isn't loaded."
+    },
+    "note_id_or_tag_required": {
+      "message": "Give the note_id or the tag of a note."
+    },
+    "note_not_found": {
+      "message": "There's no note {note} on the board."
+    },
+    "storage_unreadable": {
+      "message": "The stored notes can't be read. The file is left as it is."
+    },
+    "tag_in_use": {
+      "message": "Another note already has the tag {tag}."
+    },
+    "title_or_message_required": {
+      "message": "A note needs a title or a message."
+    },
+    "too_long": {
+      "message": "{field} can have up to {limit} characters."
+    },
+    "two_ends": {
+      "message": "Give expires_at or expires_in, not both."
+    },
+    "unknown_option": {
+      "message": "{field} has to be one of: {options}."
+    }
+  },
+  "selector": {
+    "level": {
+      "options": {
+        "error": "Error",
+        "info": "Info",
+        "success": "Success",
+        "warning": "Warning"
+      }
+    },
+    "status": {
+      "options": {
+        "done": "Done",
+        "known": "Known",
+        "open": "Open"
+      }
+    },
+    "type": {
+      "options": {
+        "alert": "Alert",
+        "message": "Message",
+        "progress": "Progress"
+      }
+    }
+  },
+  "services": {
+    "add_note": {
+      "name": "Add note",
+      "description": "Puts a note on the board.",
+      "fields": {
+        "title": {
+          "name": "Title",
+          "description": "What it is, in one line of up to 120 characters. A note needs a title or a message."
+        },
+        "message": {
+          "name": "Message",
+          "description": "The detail, as plain text of up to 2,000 characters. Line breaks are kept."
+        },
+        "type": {
+          "name": "Type",
+          "description": "What the note is for. An alert if you leave it out."
+        },
+        "level": {
+          "name": "Level",
+          "description": "How serious it is. Info if you leave it out."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Known is for something you've seen and can't do anything about for now. Open if you leave it out, but a known note that's sent again stays known unless it got more serious."
+        },
+        "tag": {
+          "name": "Tag",
+          "description": "A name you pick, of up to 64 characters. A note with a tag that's already on the board takes that note's place."
+        },
+        "category": {
+          "name": "Category",
+          "description": "A short word for what it's about, of up to 32 characters: a to z, 0 to 9 and _. Cards can group by it."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What sent it, such as an appliance. Shown in place of a person, in up to 64 characters."
+        },
+        "expires_in": {
+          "name": "Ends in",
+          "description": "How long the note stays. Use this or Ends at."
+        },
+        "expires_at": {
+          "name": "Ends at",
+          "description": "When the note goes by itself. A message without an end goes after the time in the options. In YAML, never keeps it until it's removed."
+        },
+        "progress": {
+          "name": "Progress",
+          "description": "How far it is."
+        },
+        "progress_max": {
+          "name": "Progress out of",
+          "description": "The number that means it's finished. 100 if you leave it out."
+        },
+        "ends_at": {
+          "name": "Finishes at",
+          "description": "When what the note is about finishes. The note itself stays."
+        },
+        "link": {
+          "name": "Link",
+          "description": "What opens from the note: a path in Home Assistant that starts with /, or an http:// or https:// address."
+        },
+        "link_label": {
+          "name": "Link text",
+          "description": "What the link says, in up to 24 characters."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon for this note, in place of the one for its type and level."
+        },
+        "color": {
+          "name": "Color",
+          "description": "A theme color or a hex color such as #ff8800, in place of the one for its level."
+        },
+        "look": {
+          "name": "Look",
+          "description": "How the card draws this note, with the keys of the card's own look."
+        }
+      }
+    },
+    "get_notes": {
+      "name": "Get notes",
+      "description": "Returns the notes on the board.",
+      "fields": {
+        "status": {
+          "name": "Status",
+          "description": "Only notes with one of these. All if you leave it out."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Only notes of these types. All if you leave it out."
+        },
+        "category": {
+          "name": "Category",
+          "description": "Only notes in these categories. All if you leave it out."
+        }
+      }
+    },
+    "remove_done_notes": {
+      "name": "Remove done notes",
+      "description": "Removes every done note you may remove."
+    },
+    "remove_note": {
+      "name": "Remove note",
+      "description": "Removes a note for everyone.",
+      "fields": {
+        "note_id": {
+          "name": "Note ID",
+          "description": "The note's ID. Adding a note answers with it, and so does getting the notes."
+        },
+        "tag": {
+          "name": "Tag",
+          "description": "The note's tag, when you don't give its ID."
+        }
+      }
+    },
+    "update_note": {
+      "name": "Update note",
+      "description": "Changes the fields you give and leaves the rest. An empty value clears a field.",
+      "fields": {
+        "note_id": {
+          "name": "Note ID",
+          "description": "The note's ID. Adding a note answers with it, and so does getting the notes."
+        },
+        "tag": {
+          "name": "Tag",
+          "description": "The note's tag, when you don't give its ID. Beside an ID, it's the note's new tag."
+        },
+        "title": {
+          "name": "Title",
+          "description": "What it is, in one line of up to 120 characters. A note needs a title or a message."
+        },
+        "message": {
+          "name": "Message",
+          "description": "The detail, as plain text of up to 2,000 characters. Line breaks are kept."
+        },
+        "type": {
+          "name": "Type",
+          "description": "What the note is for."
+        },
+        "level": {
+          "name": "Level",
+          "description": "How serious it is. A known note opens again when it gets more serious."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Open, known or done."
+        },
+        "category": {
+          "name": "Category",
+          "description": "A short word for what it's about, of up to 32 characters: a to z, 0 to 9 and _. Cards can group by it."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What sent it, such as an appliance. Shown in place of a person, in up to 64 characters."
+        },
+        "expires_in": {
+          "name": "Ends in",
+          "description": "How long the note stays. Use this or Ends at."
+        },
+        "expires_at": {
+          "name": "Ends at",
+          "description": "When the note goes by itself. In YAML, never keeps it until it's removed."
+        },
+        "progress": {
+          "name": "Progress",
+          "description": "How far it is."
+        },
+        "progress_max": {
+          "name": "Progress out of",
+          "description": "The number that means it's finished."
+        },
+        "ends_at": {
+          "name": "Finishes at",
+          "description": "When what the note is about finishes. The note itself stays."
+        },
+        "link": {
+          "name": "Link",
+          "description": "What opens from the note: a path in Home Assistant that starts with /, or an http:// or https:// address."
+        },
+        "link_label": {
+          "name": "Link text",
+          "description": "What the link says, in up to 24 characters."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon for this note, in place of the one for its type and level."
+        },
+        "color": {
+          "name": "Color",
+          "description": "A theme color or a hex color such as #ff8800, in place of the one for its level."
+        },
+        "look": {
+          "name": "Look",
+          "description": "How the card draws this note, with the keys of the card's own look."
+        }
+      }
+    }
+  }
+}

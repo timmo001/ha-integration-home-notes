@@ -260,7 +260,12 @@ def _time(field: str, value: Any) -> datetime:
 
 def _expires_at(field: str, value: Any) -> datetime | str:
     """Return when a note ends, or that it never does."""
-    return NEVER if value == NEVER else _time(field, value)
+    if value == NEVER:
+        return NEVER
+    # A date without a time is the end of that day. YAML gives it as a date
+    if day := dt_util.parse_date(str(value).strip()):
+        value = f"{day} 23:59:59"
+    return _time(field, value)
 
 
 def _expires_in(field: str, value: Any) -> datetime:

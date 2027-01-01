@@ -1,6 +1,6 @@
 """Test the actions and the rules of the board."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
@@ -427,3 +427,19 @@ async def test_not_loaded(
     with pytest.raises(ServiceValidationError) as err:
         await call("get_notes")
     assert err.value.translation_key == "not_loaded"
+
+
+@pytest.mark.parametrize("today", ["2027-01-04", date(2027, 1, 4)])
+async def test_ends_with_the_day(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    init_integration: MockConfigEntry,
+    call: Call,
+    get_note: Call,
+    today: str | date,
+) -> None:
+    """Test that a date without a time is the end of that day at home."""
+    await hass.config.async_set_time_zone("America/Los_Angeles")
+    freezer.move_to("2027-01-04 12:00:00-08:00")
+    await call("add_note", title="Bins", expires_at=today)
+    assert (await get_note())["expires_at"] == "2027-01-05T07:59:59+00:00"

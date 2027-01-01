@@ -72,9 +72,6 @@ class AddNoteTool(Tool):
     ) -> ToolResult:
         """Add a message to the board."""
         data = self.parameters(tool_input.tool_args)
-        # A day without a time would end as it starts
-        if dt_util.parse_date(expires_at := data.get(NoteField.EXPIRES_AT, "")):
-            data[NoteField.EXPIRES_AT] = f"{expires_at} 23:59:59"
         caller = await async_get_caller(hass, llm_context.context)
         note = get_board(hass).async_add(
             {

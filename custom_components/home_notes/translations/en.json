@@ -206,7 +206,7 @@
         },
         "expires_at": {
           "name": "Ends at",
-          "description": "When the note goes by itself. A message without an end goes after the time in the options. In YAML, never keeps it until it's removed."
+          "description": "When the note goes by itself. A date without a time is the end of that day. A message without an end goes after the time in the options. In YAML, never keeps it until it's removed."
         },
         "progress": {
           "name": "Progress",
@@ -324,7 +324,7 @@
         },
         "expires_at": {
           "name": "Ends at",
-          "description": "When the note goes by itself. In YAML, never keeps it until it's removed."
+          "description": "When the note goes by itself. A date without a time is the end of that day. In YAML, never keeps it until it's removed."
         },
         "progress": {
           "name": "Progress",

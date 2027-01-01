@@ -16,6 +16,15 @@ dev = [
   "mypy==2.4.1",
   "pytest-homeassistant-custom-component==0.13.375",
   "ruff==0.17.8",
+  # What Home Assistant's own voice parts need, as two blueprints use them. The
+  # versions are the ones in its manifests
+  "gazetteer-matcher==1.1.0",
+  "ha-ffmpeg==3.2.2",
+  "hassil==3.13.1",
+  "home-assistant-intents==2026.12.28",
+  "mutagen==1.48.1",
+  "pymicro-vad==1.0.1",
+  "pyspeex-noise==1.0.2",
 ]
 
 [tool.uv]
@@ -23,6 +32,7 @@ package = false
 # The oldest Home Assistant this works with is 2027.1, and the test package has
 # no release for it yet. Drop these once it does
 override-dependencies = [
+  "aiohasupervisor==0.12.0",
   "homeassistant==2027.1.0b0",
   "Pillow==13.0.0",
   "sqlalchemy==2.1.10",

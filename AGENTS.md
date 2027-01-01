@@ -20,7 +20,7 @@ A Home Assistant custom integration (`custom_components/home_notes`) that keeps 
 
 The card lives in `timmo001/ha-card-home-notes`. Both repositories change together when one of these does:
 
-- **The note:** every key is always there, `null` when it isn't set, with times in UTC. `Note.as_dict` is what goes out. `default_end` and `touched` stay in the store.
+- **The note:** every key is always there, `null` when it isn't set, with times in UTC. `Note.as_dict` is what goes out. `default_end`, `touched` and `known_level` stay in the store.
 - **The subscription:** `board` (`ready`, `configured`, `restricted`, `notes`) first, on every load and unload, and when the entry is added or removed, then `changed` (`notes`) and `removed` (`note_ids`), each with `version` and its name under `event`. The command is registered once, so an open card keeps working through a reload.
 - **The checks:** limits, links, icons, colors and the keys of `look`, in `note.py`. The card checks links and colors again.
 

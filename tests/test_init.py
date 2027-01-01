@@ -66,3 +66,31 @@ async def test_lower_limit_and_older_store(
     await hass.config_entries.async_setup(init_integration.entry_id)
     notes = (await call("get_notes"))["notes"]
     assert [note["title"] for note in notes] == ["a", "c"]
+
+
+async def test_known_level(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    init_integration: MockConfigEntry,
+    call: Call,
+    get_note: Call,
+) -> None:
+    """Test that a known note stays put away, from an older or a newer store too."""
+    door = {"title": "Front door is open", "tag": "door"}
+    await call("add_note", **door, level="warning", status="known")
+    await hass.config_entries.async_unload(init_integration.entry_id)
+    hass_storage[DOMAIN]["minor_version"] = 1
+    (stored,) = hass_storage[DOMAIN]["data"]["notes"]
+    del stored["known_level"]
+    stored["from_a_newer_version"] = True
+    await hass.config_entries.async_setup(init_integration.entry_id)
+
+    for action, level, status in (
+        ("add_note", "info", "known"),
+        ("add_note", "warning", "known"),
+        ("update_note", "success", "known"),
+        ("update_note", "warning", "known"),
+        ("add_note", "error", "open"),
+    ):
+        await call(action, **door, level=level)
+        assert (await get_note())["status"] == status

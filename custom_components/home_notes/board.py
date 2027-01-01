@@ -32,7 +32,7 @@ from .const import (
 from .note import Note, Sender, clean_fields, invalid, is_empty
 
 STORAGE_VERSION: Final = 1
-STORAGE_MINOR_VERSION: Final = 1
+STORAGE_MINOR_VERSION: Final = 2
 
 SERIOUSNESS: Final = {
     NoteLevel.SUCCESS: 0,
@@ -99,7 +99,12 @@ class BoardStore(Store[StoredBoard]):
         old_minor_version: int,
         old_data: StoredBoard,
     ) -> StoredBoard:
-        """Migrate notes an older version stored. Nothing has changed so far."""
+        """Migrate notes an older version stored."""
+        if old_major_version == 1 and old_minor_version < 2:
+            # A known note didn't say how serious it was when it was made known
+            for note in old_data["notes"]:
+                known = note["status"] == NoteStatus.KNOWN
+                note["known_level"] = note["level"] if known else None
         return old_data
 
     async def async_set_aside(self) -> str:
@@ -180,6 +185,7 @@ class Board:
             default_end=default_end,
             **cleaned,
         )
+        note = replace(note, known_level=_known_level(None, note))
         _check_has_words(note)
 
         if (old := self._find_tag(note.tag)) is None:
@@ -198,6 +204,7 @@ class Board:
         note = replace(note, note_id=old.note_id, created=old.created)
         if NoteField.STATUS not in cleaned:
             note = replace(note, status=_status_after(old, note.level))
+        note = replace(note, known_level=_known_level(old, note))
         if (
             replace(
                 note,
@@ -249,7 +256,7 @@ class Board:
         note = replace(old, **cleaned)
         _check_has_words(note)
         done_at = (old.done_at or now) if note.status is NoteStatus.DONE else None
-        note = replace(note, done_at=done_at)
+        note = replace(note, done_at=done_at, known_level=_known_level(old, note))
         if note == old:
             return self._touch(old)
         note = replace(note, updated=now, touched=None)
@@ -421,9 +428,17 @@ def _check_has_words(note: Note) -> None:
 
 def _status_after(old: Note, level: NoteLevel) -> NoteStatus:
     """Return the status of a note that's sent again without one."""
-    if old.status is NoteStatus.KNOWN and SERIOUSNESS[level] <= SERIOUSNESS[old.level]:
+    if old.known_level and SERIOUSNESS[level] <= SERIOUSNESS[old.known_level]:
         return NoteStatus.KNOWN
     return NoteStatus.OPEN
+
+
+def _known_level(old: Note | None, note: Note) -> NoteLevel | None:
+    """Return the most serious a known note has been since it was made known."""
+    if note.status is not NoteStatus.KNOWN:
+        return None
+    before = old.known_level if old else None
+    return max(before or note.level, note.level, key=SERIOUSNESS.__getitem__)
 
 
 def _event(old: Note, note: Note) -> NoteEvent:

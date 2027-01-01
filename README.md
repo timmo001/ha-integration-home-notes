@@ -74,7 +74,7 @@ data:
 ```
 
 - **The tag is what makes it one note.** Send a note with the same tag again and it takes the first one's place. Without a tag you get a new note every time.
-- **A known note stays known** when it's sent again, unless it got more serious.
+- **A known note stays known** when it's sent again, unless it gets more serious than it has been since somebody marked it as known.
 - **When it's over,** remove the note, or mark it as done so people see that it is:
 
 ```yaml

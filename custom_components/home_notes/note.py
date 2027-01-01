@@ -109,10 +109,12 @@ class Note:
     icon: str | None = None
     color: str | None = None
     look: dict[str, Any] | None = None
-    # Only the store has these two. An end that was filled in from the options,
-    # and when the same note was last sent again without a change
+    # Only the store has these three. An end that was filled in from the options,
+    # when the same note was last sent again without a change, and the most serious
+    # a known note has been since it was made known
     default_end: bool = False
     touched: datetime | None = None
+    known_level: NoteLevel | None = None
 
     def as_stored(self) -> dict[str, Any]:
         """Return the note as the store keeps it."""
@@ -121,15 +123,18 @@ class Note:
     def as_dict(self) -> dict[str, Any]:
         """Return the note as the card and the actions show it."""
         data = self.as_stored()
-        del data["default_end"], data["touched"]
+        del data["default_end"], data["touched"], data["known_level"]
         return data
 
     @classmethod
     def from_stored(cls, data: Mapping[str, Any]) -> Self:
-        """Return a note from the store."""
+        """Return a note from the store, without what only a newer version knows."""
+        names = {field.name for field in fields(cls)}
+        known_level = data["known_level"]
         return cls(
             **{
-                **data,
+                **{key: value for key, value in data.items() if key in names},
+                "known_level": NoteLevel(known_level) if known_level else None,
                 "type": NoteType(data["type"]),
                 "level": NoteLevel(data["level"]),
                 "status": NoteStatus(data["status"]),

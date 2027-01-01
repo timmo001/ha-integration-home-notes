@@ -8,13 +8,15 @@ A Home Assistant custom integration (`custom_components/home_notes`) that keeps 
 - `custom_components/home_notes/board.py`: the board: storage, the timer for the next note that ends, and the rules for tags, limits and who may change what
 - `custom_components/home_notes/services.py`: the actions, thin wrappers around the board
 - `custom_components/home_notes/websocket_api.py`: `home_notes/subscribe`
+- `custom_components/home_notes/entity.py`: the base of the sensor, binary sensor, event and notify entities, all on one device
+- `custom_components/home_notes/config_flow.py`: the one-press setup, and the options. Changed options reload the entry
 - `tests/`: pytest with `pytest-homeassistant-custom-component`, through actions and the WebSocket rather than the board's own methods
 
 ## The contract with the card
 
 The card lives in `timmo001/ha-card-home-notes`. Both repositories change together when one of these does:
 
-- **The note:** every key is always there, `null` when it isn't set, with times in UTC. `Note.as_dict` is what goes out. `default_end` stays in the store.
+- **The note:** every key is always there, `null` when it isn't set, with times in UTC. `Note.as_dict` is what goes out. `default_end` and `touched` stay in the store.
 - **The subscription:** `board` (`ready`, `restricted`, `notes`) first and on every load and unload, then `changed` (`notes`) and `removed` (`note_ids`), each with `version` and its name under `event`. The command is registered once, so an open card keeps working through a reload.
 - **The checks:** limits, links, icons, colors and the keys of `look`, in `note.py`. The card checks links and colors again.
 
@@ -29,7 +31,7 @@ A new type of note adds fields and never changes what one means. A change to wha
 
 ## Checks
 
-- `mise run check` runs Ruff, mypy and the tests. Run it before a push. `mise run format` writes fixes.
+- `mise run check` runs Ruff, mypy and the tests, which have to cover over 95% of every module. Run it before a push. `mise run format` writes fixes.
 - `hk.pkl` is the pre-push hook: the shared Markdown, YAML, Actions and shell lints, plus Ruff. Install it once with `hk install`.
 - To try it on a dev Core, symlink `custom_components/home_notes` into the config's `custom_components/` and restart Core.
 

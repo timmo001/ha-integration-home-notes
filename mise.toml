@@ -33,7 +33,7 @@ run = ["uv run --no-sync ruff format", "uv run --no-sync ruff check --fix"]
 [tasks.test]
 description = "Run the tests"
 depends = ["install"]
-run = "uv run --no-sync python -m pytest"
+run = "uv run --no-sync python -m pytest --cov=custom_components.home_notes --cov-report=term-missing --cov-fail-under=96"
 
 [tasks.check]
 description = "Lint, check formatting and test"

@@ -109,8 +109,10 @@ class Note:
     icon: str | None = None
     color: str | None = None
     look: dict[str, Any] | None = None
-    # Filled in from the options, not asked for. Only the store has this
+    # Only the store has these two. An end that was filled in from the options,
+    # and when the same note was last sent again without a change
     default_end: bool = False
+    touched: datetime | None = None
 
     def as_stored(self) -> dict[str, Any]:
         """Return the note as the store keeps it."""
@@ -119,7 +121,7 @@ class Note:
     def as_dict(self) -> dict[str, Any]:
         """Return the note as the card and the actions show it."""
         data = self.as_stored()
-        del data["default_end"]
+        del data["default_end"], data["touched"]
         return data
 
     @classmethod
@@ -135,7 +137,7 @@ class Note:
                 "updated": datetime.fromisoformat(data["updated"]),
                 **{
                     key: datetime.fromisoformat(data[key]) if data[key] else None
-                    for key in ("done_at", "expires_at", "ends_at")
+                    for key in ("done_at", "expires_at", "ends_at", "touched")
                 },
             }
         )

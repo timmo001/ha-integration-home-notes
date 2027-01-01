@@ -197,13 +197,14 @@ class Board:
                 sender=old.sender,
                 expires_at=old.expires_at,
                 default_end=old.default_end,
+                touched=old.touched,
             )
             != old
         ):
             self._commit(changed=(note,), events=((_event(old, note), note),))
             return note
         if note.expires_at == old.expires_at or (note.default_end and old.default_end):
-            return old
+            return self._touch(old)
         if is_empty(data.get(NoteField.EXPIRES_IN)):
             self._commit(changed=(note,), events=((NoteEvent.UPDATED, note),))
             return note
@@ -242,8 +243,8 @@ class Board:
         done_at = (old.done_at or now) if note.status is NoteStatus.DONE else None
         note = replace(note, done_at=done_at)
         if note == old:
-            return old
-        note = replace(note, updated=now)
+            return self._touch(old)
+        note = replace(note, updated=now, touched=None)
         self._commit(changed=(note,), events=((_event(old, note), note),))
         return note
 
@@ -267,6 +268,18 @@ class Board:
                 if note.status is NoteStatus.DONE and self._may_change(note, caller)
             ],
         )
+
+    def _touch(self, note: Note) -> Note:
+        """Remember that a note was sent again as it is, so it isn't cleaned up.
+
+        Nobody is told, and it's only saved once a day with the default options.
+        """
+        now = dt_util.utcnow()
+        if now - (note.touched or note.updated) >= self._untouched_for / 30:
+            note = self._notes[note.note_id] = replace(note, touched=now)
+            self._set_timer()
+            self._save()
+        return note
 
     def _get(self, note_id: str | None, tag: str | None) -> Note:
         """Return a note by its ID, or else its tag."""
@@ -305,7 +318,7 @@ class Board:
 
     def _ends(self, note: Note) -> datetime:
         """Return when a note goes by itself."""
-        ends = note.expires_at or note.updated + self._untouched_for
+        ends = note.expires_at or (note.touched or note.updated) + self._untouched_for
         return min(ends, note.done_at + self._done_for) if note.done_at else ends
 
     def _first_to_go(self) -> list[Note]:

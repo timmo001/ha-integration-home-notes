@@ -2,7 +2,7 @@
 
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResultType, InvalidData
+from homeassistant.data_entry_flow import FlowResultType
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -35,10 +35,10 @@ async def test_options(
     await call("add_note", title="a")
     options = hass.config_entries.options
     result = await options.async_init(init_integration.entry_id)
-    with pytest.raises(InvalidData):
-        await options.async_configure(
-            result["flow_id"], {**DEFAULT_OPTIONS, "max_notes": 0}
-        )
+    result = await options.async_configure(
+        result["flow_id"], {**DEFAULT_OPTIONS, "max_notes": 0}
+    )
+    assert result["errors"] == {"max_notes": "max_notes_range"}
     result = await options.async_configure(
         result["flow_id"], {**DEFAULT_OPTIONS, "max_notes": 10.0, "done_hours": 1.0}
     )

@@ -129,15 +129,16 @@ async def test_add_and_read(
         "Seen",
     ]
     assert notes[0].pop("updated")
+    assert notes[0].pop("expires_at")
     assert notes[0] == {
         "type": "message",
         "level": "info",
         "status": "open",
         "title": "Dinner",
         "message": "Dinner's at seven",
-        "from": "Kitchen speaker",
+        "person": hass_read_only_user.name,
+        "source": "Kitchen speaker",
     }
-    assert notes[2]["from"] == hass_read_only_user.name
     (done,) = (await use(in_app, "get_notes", status="done"))["notes"]
     assert done["title"] == "Over"
 

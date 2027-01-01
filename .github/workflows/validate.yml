@@ -21,8 +21,9 @@ permissions:
 jobs:
   marketplace:
     name: Marketplace Validate
-    # The action refuses private repositories
-    if: ${{ !github.event.repository.private }}
+    # The action refuses private repositories. Scheduled runs may have no
+    # github.event.repository, so this reads the run's own context
+    if: github.repository_visibility == 'public'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

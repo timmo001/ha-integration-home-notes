@@ -65,7 +65,7 @@ GET_NOTES_SCHEMA: Final = probatio.Schema(
 )
 
 
-def _get_board(hass: HomeAssistant) -> Board:
+def get_board(hass: HomeAssistant) -> Board:
     """Return the board."""
     entries: list[HomeNotesConfigEntry] = hass.config_entries.async_loaded_entries(
         DOMAIN
@@ -78,7 +78,7 @@ def _get_board(hass: HomeAssistant) -> Board:
 async def _add_note(call: ServiceCall) -> ServiceResponse:
     """Add a note."""
     caller = await async_get_caller(call.hass, call.context)
-    note = _get_board(call.hass).async_add(call.data, caller)
+    note = get_board(call.hass).async_add(call.data, caller)
     return {"note_id": note.note_id} if call.return_response else None
 
 
@@ -89,13 +89,13 @@ async def _update_note(call: ServiceCall) -> None:
     note_id = data.pop(HomeNotesServiceArgument.NOTE_ID, None)
     # Beside a note ID, a tag is the note's new one
     tag = None if note_id else data.pop(NoteField.TAG, None)
-    _get_board(call.hass).async_update(note_id, tag, data, caller)
+    get_board(call.hass).async_update(note_id, tag, data, caller)
 
 
 async def _remove_note(call: ServiceCall) -> None:
     """Remove a note."""
     caller = await async_get_caller(call.hass, call.context)
-    _get_board(call.hass).async_remove(
+    get_board(call.hass).async_remove(
         call.data.get(HomeNotesServiceArgument.NOTE_ID),
         call.data.get(NoteField.TAG),
         caller,
@@ -105,7 +105,7 @@ async def _remove_note(call: ServiceCall) -> None:
 async def _remove_done_notes(call: ServiceCall) -> None:
     """Remove the done notes."""
     caller = await async_get_caller(call.hass, call.context)
-    _get_board(call.hass).async_remove_done(caller)
+    get_board(call.hass).async_remove_done(caller)
 
 
 @callback
@@ -114,7 +114,7 @@ def _get_notes(call: ServiceCall) -> ServiceResponse:
     return {
         "notes": [
             note
-            for note in map(Note.as_dict, _get_board(call.hass).notes)
+            for note in map(Note.as_dict, get_board(call.hass).notes)
             if all(note[field] in allowed for field, allowed in call.data.items())
         ]
     }

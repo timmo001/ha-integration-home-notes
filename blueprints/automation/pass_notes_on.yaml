@@ -5,9 +5,10 @@ blueprint:
     Sends new notes from the Home notes board to phones, or says them out loud.
 
 
-    It does this for a new note, and for one that's open again after it was done
-    or known. It doesn't when a note is only changed or sent again. Nothing
-    happens until you pick a phone or a speaker.
+    It does this for a new note, for a done one that's sent again, and for a
+    known one that gets more serious. It doesn't when a note is only changed, or
+    when somebody opens it again by hand. Nothing happens until you pick a phone
+    or a speaker.
   domain: automation
   author: timmo001
   source_url: https://github.com/timmo001/ha-integration-home-notes/blob/main/blueprints/automation/pass_notes_on.yaml

@@ -183,7 +183,7 @@ Say "Leave a note that dinner is at seven" to Home Assistant's own assistant. It
 
 [![Open your Home Assistant instance and import this blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Ftimmo001%2Fha-integration-home-notes%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpass_notes_on.yaml)
 
-Sends new notes to phones, or says them on speakers. You pick how serious a note has to be, which categories, and quiet hours. A note that's open again after it was done or known is passed on too, such as a second leak. One that's only changed or sent again isn't, and nothing happens until you pick a phone or a speaker.
+Sends new notes to phones, or says them on speakers. You pick how serious a note has to be, which categories, and quiet hours. A done note that's sent again is passed on too, such as a second leak, and so is a known one that gets more serious. One that's only changed, or that somebody opens again by hand, isn't. Nothing happens until you pick a phone or a speaker.
 
 ## Assist
 
@@ -208,7 +208,7 @@ They're all on one device, **Home notes**. None of them has a note's text, as st
 | --- | --- |
 | `sensor.home_notes_open_notes` | How many notes are open |
 | `binary_sensor.home_notes_needs_attention` | On while an open note is an error or a warning |
-| `event.home_notes_note` | The last thing that happened to a note: `added`, `updated`, `known`, `done`, `reopened` (open again after it was done or known), `removed` or `expired`. Its attributes are `note_id`, `tag`, `type`, `level`, `category`, `title` and `source` |
+| `event.home_notes_note` | The last thing that happened to a note: `added`, `updated`, `known`, `done`, `reopened` (open again because it was sent again or got more serious; by hand it's `updated`), `removed` or `expired`. Its attributes are `note_id`, `tag`, `type`, `level`, `category`, `title` and `source` |
 | `notify.home_notes` | Takes a notification and adds it as a message |
 
 ## Actions

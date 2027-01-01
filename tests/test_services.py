@@ -158,6 +158,13 @@ async def test_same_tag(
     await call("add_note", **{**door, "level": "error"}, status="open")
     assert (await get_note())["status"] == "open"
 
+    # Opened by hand is no news, but more serious is, through either action
+    await call("update_note", tag="door", status="known", level="warning")
+    await call("update_note", tag="door", status="open")
+    await call("update_note", tag="door", status="known")
+    await call("update_note", tag="door", level="error")
+    assert (await get_note())["status"] == "open"
+
     # Done opens again, even when the rest is the same
     await call("update_note", tag="door", status="done")
     assert (await get_note())["done_at"] is not None
@@ -170,6 +177,10 @@ async def test_same_tag(
         "known",
         "updated",
         "reopened",
+        "known",
+        "reopened",
+        "known",
+        "updated",
         "known",
         "reopened",
         "done",

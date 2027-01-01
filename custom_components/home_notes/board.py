@@ -242,6 +242,7 @@ class Board:
         old = self._get(note_id, tag)
         self._check_may_change(old, caller)
         cleaned = clean_fields(data)
+        status_given = NoteField.STATUS in cleaned
         for field in (NoteField.TYPE, NoteField.LEVEL, NoteField.STATUS):
             if field in cleaned and cleaned[field] is None:
                 raise invalid("cannot_clear", field=field)
@@ -250,7 +251,7 @@ class Board:
             raise invalid("tag_in_use", tag=cleaned[NoteField.TAG])
         if NoteField.EXPIRES_AT in cleaned:
             cleaned["default_end"] = False
-        if NoteField.STATUS not in cleaned and old.status is NoteStatus.KNOWN:
+        if not status_given and old.status is NoteStatus.KNOWN:
             level = cleaned.get(NoteField.LEVEL, old.level)
             cleaned[NoteField.STATUS] = _status_after(old, level)
 
@@ -262,7 +263,11 @@ class Board:
         if note == old:
             return self._touch(old)
         note = replace(note, updated=now, touched=None)
-        self._commit(changed=(note,), events=((_event(old, note), note),))
+        event = _event(old, note)
+        if event is NoteEvent.REOPENED and status_given:
+            # Somebody took back a done or a known, which is no news
+            event = NoteEvent.UPDATED
+        self._commit(changed=(note,), events=((event, note),))
         return note
 
     @callback

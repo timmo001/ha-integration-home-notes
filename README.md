@@ -172,7 +172,7 @@ actions:
 
 ## Blueprints
 
-Three ready-made automations. Select a button to import one, then make an automation from it.
+Three ready-made automations. Select a button to import one, then make an automation from it. They need the final release of Home Assistant 2027.1: on its beta, the import buttons don't work yet.
 
 ### Note while something is true
 

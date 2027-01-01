@@ -50,7 +50,7 @@ It only shows notes. It never sends anything to a phone or a speaker by itself, 
 
 ### Options
 
-Go to **Settings** > **Devices & services** > **Home notes** and select the cog (**Configure**).
+Go to **Settings** > **Devices & services** > **Home notes**, and select the cog beside **Home notes** in the list. Its name, **Configure**, only shows when you point at it.
 
 | Option | Does | Default |
 | --- | --- | --- |

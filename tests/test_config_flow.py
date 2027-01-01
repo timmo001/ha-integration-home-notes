@@ -35,6 +35,7 @@ async def test_options(
     await call("add_note", title="a")
     options = hass.config_entries.options
     result = await options.async_init(init_integration.entry_id)
+    assert result["type"] is FlowResultType.FORM
     result = await options.async_configure(
         result["flow_id"], {**DEFAULT_OPTIONS, "max_notes": 0}
     )

@@ -309,7 +309,8 @@ def _is_bool(value: Any) -> bool:
 
 def _is_look_icon(value: Any) -> bool:
     return isinstance(value, str) and (
-        value in ("auto", "none") or bool(ICON_PATTERN.fullmatch(value))
+        value in ("auto", "none")
+        or (len(value) <= ICON_LIMIT and bool(ICON_PATTERN.fullmatch(value)))
     )
 
 

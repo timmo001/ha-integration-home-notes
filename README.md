@@ -129,7 +129,7 @@ actions:
           status: done
 ```
 
-**A washing machine.** Each send replaces the last one, so there's one note that moves:
+**A washing machine.** Each send replaces the last one, so there's one note that moves. The sensor here goes from 0 to 100, and back to 0 when the machine is idle:
 
 ```yaml
 alias: Washing machine note
@@ -139,6 +139,11 @@ triggers:
     not_to:
       - unavailable
       - unknown
+conditions:
+  # Only while it's running: at 0, the note that's done would open again
+  - condition: numeric_state
+    entity_id: sensor.washing_machine_progress
+    above: 0
 actions:
   - action: home_notes.add_note
     data:

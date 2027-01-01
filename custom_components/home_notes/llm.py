@@ -1,5 +1,6 @@
 """The tools that let Assist leave a note and read the board."""
 
+from datetime import datetime
 from typing import Any, Final, override
 
 from homeassistant.components.homeassistant import async_should_expose
@@ -50,6 +51,16 @@ class AddNoteTool(Tool):
                 NoteField.TITLE.value,
                 description="A few words above the message, only if the user gives them",
             ): cv.string,
+            probatio.Optional(
+                NoteField.EXPIRES_AT.value,
+                description=(
+                    "When the note goes by itself: a date and time at home, such as "
+                    "2027-01-07 23:59:59, or never. Give it when the note is about a "
+                    "day or a time more than a day away, or the user says how long it "
+                    "should stay. For a day, use the end of that day. Otherwise leave "
+                    "it out"
+                ),
+            ): cv.string,
         }
     )
     annotations = ToolAnnotations(destructive=False, open_world=False)
@@ -61,8 +72,11 @@ class AddNoteTool(Tool):
     ) -> ToolResult:
         """Add a message to the board."""
         data = self.parameters(tool_input.tool_args)
+        # A day without a time would end as it starts
+        if dt_util.parse_date(expires_at := data.get(NoteField.EXPIRES_AT, "")):
+            data[NoteField.EXPIRES_AT] = f"{expires_at} 23:59:59"
         caller = await async_get_caller(hass, llm_context.context)
-        get_board(hass).async_add(
+        note = get_board(hass).async_add(
             {
                 **data,
                 NoteField.TYPE: NoteType.MESSAGE,
@@ -70,7 +84,9 @@ class AddNoteTool(Tool):
             },
             caller,
         )
-        return ToolResult(data={"success": True})
+        return ToolResult(
+            data={"success": True, "expires_at": _local_time(note.expires_at)}
+        )
 
 
 class GetNotesTool(Tool):
@@ -151,6 +167,11 @@ def _speaker_name(hass: HomeAssistant, device_id: str | None) -> str | None:
     return name[: TEXT_LIMITS[NoteField.SOURCE]]
 
 
+def _local_time(time: datetime | None) -> str | None:
+    """Return a time as it is at home."""
+    return dt_util.as_local(time).isoformat(timespec="seconds") if time else None
+
+
 def _describe(note: Note) -> dict[str, Any]:
     """Return what there is to tell about a note."""
     about = {
@@ -160,11 +181,9 @@ def _describe(note: Note) -> dict[str, Any]:
         "title": note.title,
         "message": note.message,
         "from": note.source or (note.sender["name"] if note.sender else None),
-        "updated": dt_util.as_local(note.updated).isoformat(timespec="seconds"),
+        "updated": _local_time(note.updated),
         "progress": note.progress,
         "progress_max": note.progress_max,
-        "ends_at": dt_util.as_local(note.ends_at).isoformat(timespec="seconds")
-        if note.ends_at
-        else None,
+        "ends_at": _local_time(note.ends_at),
     }
     return {key: value for key, value in about.items() if value is not None}

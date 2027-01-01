@@ -2,12 +2,15 @@
 
 from typing import Any
 
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.homeassistant.exposed_entities import (
     async_expose_entity,
 )
 from homeassistant.core import Context, HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr, llm
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -137,3 +140,37 @@ async def test_add_and_read(
     assert notes[2]["from"] == hass_read_only_user.name
     (done,) = (await use(in_app, "get_notes", status="done"))["notes"]
     assert done["title"] == "Over"
+
+
+@pytest.mark.parametrize(
+    ("given", "expected"),
+    [
+        ({}, "2027-01-05T12:00:00-08:00"),
+        ({"expires_at": "2027-01-07 18:00:00"}, "2027-01-07T18:00:00-08:00"),
+        ({"expires_at": "2027-01-07"}, "2027-01-07T23:59:59-08:00"),
+        ({"expires_at": "never"}, None),
+    ],
+)
+async def test_end(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    init_integration: MockConfigEntry,
+    get_note: Call,
+    given: dict[str, str],
+    expected: str | None,
+) -> None:
+    """Test that a given end is kept, and that the answer says when a note goes."""
+    await hass.config.async_set_time_zone("America/Los_Angeles")
+    freezer.move_to("2027-01-04 12:00:00-08:00")
+    async_expose_entity(hass, ASSISTANT, "notify.home_notes", True)
+    api = await get_api(hass)
+    answer = await use(api, "add_note", message="The engineer comes", **given)
+    assert answer == {"success": True, "expires_at": expected}
+    stored = (await get_note())["expires_at"]
+    assert (stored and dt_util.parse_datetime(stored)) == (
+        expected and dt_util.parse_datetime(expected)
+    )
+
+    with pytest.raises(ServiceValidationError) as err:
+        await use(api, "add_note", message="Too late", expires_at="2027-01-03")
+    assert err.value.translation_key == "end_in_past"

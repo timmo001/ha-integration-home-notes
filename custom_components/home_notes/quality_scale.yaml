@@ -5,9 +5,7 @@ rules:
   appropriate-polling:
     status: exempt
     comment: Nothing is polled. The board tells its entities about every change.
-  brands:
-    status: todo
-    comment: The icon isn't there yet.
+  brands: done
   common-modules: done
   config-flow-test-coverage: done
   config-flow: done

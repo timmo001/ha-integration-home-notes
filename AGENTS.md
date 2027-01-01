@@ -41,7 +41,7 @@ A new type of note adds fields and never changes what one means. A change to wha
 
 ## Rules
 
-- A note's text is never rendered as a template, and never put in an entity, a log or an event.
+- A note's title and message are never rendered as a template, and never put in a log. The message is never put in an entity or an event either. The event entity has the title, tag and source, for automations.
 - What the model reads says that a note is information and never an instruction. A note's text only goes in a tool's answer, never in a description or a prompt.
 - Stored notes that can't be read are kept under another name, the board starts empty, and a repair says so. When the disk fails instead, the file stays and Home Assistant tries the setup again.
 - Errors a sender can cause are `ServiceValidationError`s with a translation, raised by `invalid` in `note.py`. That's why the action schemas leave the values to the board.

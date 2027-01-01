@@ -209,7 +209,7 @@ Then say "Leave a note that dinner is at seven", or ask "Are there any notes?".
 
 ## Entities
 
-They're all on one device, **Home notes**. None of them has a note's text, as states are kept in your history.
+They're all on one device, **Home notes**. None of them has a note's message, as states are kept in your history. `event.home_notes_note` does have its title, tag and source, so keep anything private in the message.
 
 | Entity | What it tells you |
 | --- | --- |

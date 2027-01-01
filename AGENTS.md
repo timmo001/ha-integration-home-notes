@@ -10,6 +10,9 @@ A Home Assistant custom integration (`custom_components/home_notes`) that keeps 
 - `custom_components/home_notes/websocket_api.py`: `home_notes/subscribe`
 - `custom_components/home_notes/entity.py`: the base of the sensor, binary sensor, event and notify entities, all on one device
 - `custom_components/home_notes/config_flow.py`: the one-press setup, and the options. Changed options reload the entry
+- `custom_components/home_notes/llm.py`: the two tools for Assist, offered when the notify entity is exposed to the assistant
+- `custom_components/home_notes/diagnostics.py`: counts and settings, never a note's words, tag, source or sender
+- `custom_components/home_notes/quality_scale.yaml`: where each rule stands. Hassfest only checks the format for a custom integration, so check a rule yourself before it's `done`
 - `tests/`: pytest with `pytest-homeassistant-custom-component`, through actions and the WebSocket rather than the board's own methods
 
 ## The contract with the card
@@ -38,6 +41,8 @@ A new type of note adds fields and never changes what one means. A change to wha
 ## Rules
 
 - A note's text is never rendered as a template, and never put in an entity, a log or an event.
+- What the model reads says that a note is information and never an instruction. A note's text only goes in a tool's answer, never in a description or a prompt.
+- Stored notes that can't be read are kept under another name, the board starts empty, and a repair says so. When the disk fails instead, setup stops and the file stays.
 - Errors a sender can cause are `ServiceValidationError`s with a translation, raised by `invalid` in `note.py`. That's why the action schemas leave the values to the board.
 - Everything here is public: examples use made-up homes only.
 - Say "Marketplace" and "custom repository" in text people read.

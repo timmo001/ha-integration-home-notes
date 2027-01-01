@@ -1,0 +1,103 @@
+---
+rules:
+  # Bronze
+  action-setup: done
+  appropriate-polling:
+    status: exempt
+    comment: Nothing is polled. The board tells its entities about every change.
+  brands:
+    status: todo
+    comment: The icon isn't there yet.
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency:
+    status: exempt
+    comment: There are no dependencies outside Home Assistant.
+  docs-actions: todo
+  docs-conditions:
+    status: exempt
+    comment: There are no conditions.
+  docs-high-level-description: todo
+  docs-installation-instructions: todo
+  docs-removal-instructions: todo
+  docs-triggers:
+    status: exempt
+    comment: There are no triggers.
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure:
+    status: exempt
+    comment: The notes are kept in Home Assistant, so there's no connection to test.
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters: todo
+  docs-installation-parameters:
+    status: exempt
+    comment: Setup asks for nothing.
+  entity-unavailable:
+    status: exempt
+    comment: The notes are kept in Home Assistant, so there's nothing that can't be reached.
+  integration-owner: done
+  log-when-unavailable:
+    status: exempt
+    comment: The notes are kept in Home Assistant, so there's no connection to lose.
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: There's nothing to sign in to.
+  test-coverage: done
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery-update-info:
+    status: exempt
+    comment: There's nothing to discover.
+  discovery:
+    status: exempt
+    comment: There's nothing to discover.
+  docs-data-update: todo
+  docs-examples: todo
+  docs-known-limitations: todo
+  docs-supported-devices:
+    status: exempt
+    comment: It doesn't connect to a device.
+  docs-supported-functions: todo
+  docs-troubleshooting: todo
+  docs-use-cases: todo
+  dynamic-devices:
+    status: exempt
+    comment: There's one device, which comes and goes with the config entry.
+  entity-category:
+    status: exempt
+    comment: All entities are about the notes themselves, so no category fits.
+  entity-device-class: done
+  entity-disabled-by-default:
+    status: exempt
+    comment: There are four entities, and none is noisy or rarely used.
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow:
+    status: exempt
+    comment: Setup asks for nothing. The settings are options.
+  repair-issues: done
+  stale-devices:
+    status: exempt
+    comment: There's one device, which comes and goes with the config entry.
+
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: There's no library.
+  inject-websession:
+    status: exempt
+    comment: Nothing is requested over the web.
+  strict-typing: done

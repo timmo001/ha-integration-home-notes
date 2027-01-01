@@ -29,7 +29,8 @@ It only shows notes. It never sends anything to a phone or a speaker by itself, 
 
 1. Open the repository in the Marketplace with the button above, or add `https://github.com/timmo001/ha-integration-home-notes` as a custom repository of the type **Integration**.
 2. Select **Install**.
-3. Restart Home Assistant.
+
+You can [set it up](#setup) right away. Only an update needs a restart of Home Assistant.
 
 ### Manual
 

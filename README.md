@@ -50,7 +50,7 @@ It only shows notes. It never sends anything to a phone or a speaker by itself, 
 
 ### Options
 
-Go to **Settings** > **Devices & services** > **Home notes** and select **Configure**.
+Go to **Settings** > **Devices & services** > **Home notes** and select the cog (**Configure**).
 
 | Option | Does | Default |
 | --- | --- | --- |
@@ -74,6 +74,7 @@ data:
 ```
 
 - **The tag is what makes it one note.** Send a note with the same tag again and it takes the first one's place. Without a tag you get a new note every time.
+- **The level says how serious it is.** An open `error` or `warning` needs attention, so the card puts it first. `info` and `success` only tell you something.
 - **A known note stays known** when it's sent again, unless it gets more serious than it has been since somebody marked it as known.
 - **When it's over,** remove the note, or mark it as done so people see that it is:
 
@@ -267,6 +268,7 @@ Nothing is polled. A change to a note reaches the card and the entities right aw
 
 ## Known limitations
 
+- It's only in English for now. Your own notes can be in any language.
 - There's one board for the home. A note can't be hidden for one person, and a removed note is gone for everyone.
 - Everyone who can sign in to your Home Assistant can read every note and send one.
 - Notes are plain text: no bold, no pictures and no buttons that run an action.
@@ -277,9 +279,14 @@ Nothing is polled. A change to a note reaches the card and the entities right aw
 
 ## Troubleshooting
 
-### "The stored notes can't be read" in Repairs
+### A repair says that the stored notes are damaged or can't be read
 
-The file with your notes is damaged, or a newer version of Home notes wrote it. The board starts empty so that new notes work. Your old notes stay in the `.storage` folder of your configuration, in a file such as `home_notes.unreadable.2027-01-01_180200`.
+The board starts empty so that new notes work. Your old notes stay in the `.storage` folder of your configuration, and the repair tells you which of the two it is:
+
+| Repair | What happened | Your old notes |
+| --- | --- | --- |
+| **Storage corruption detected for home_notes**, from Home Assistant itself | The file is damaged, for example after a power cut | `home_notes.corrupt.` and the time |
+| **The stored notes can't be read**, from Home notes | The file is whole, but something in it is wrong, or a newer version of Home notes wrote it | `home_notes.unreadable.` and the time |
 
 - **After you went back to an older version:** install the newer one again. Stop Home Assistant, rename the file to `home_notes` and start Home Assistant. This replaces the notes that are on the board now.
 - **Otherwise:** restore a backup from before it happened.
@@ -309,7 +316,7 @@ For anything else, [open an issue](https://github.com/timmo001/ha-integration-ho
 2. Open the menu with the three dots and select **Delete**. This deletes your notes too.
 3. Remove Home notes in the Marketplace, or delete `custom_components/home_notes` if you installed it by hand, and restart Home Assistant.
 4. Remove the card from your dashboards, and the automations that send notes.
-5. If Home Assistant ever told you that the stored notes couldn't be read, delete the files that start with `home_notes.unreadable` in the `.storage` folder. They have the text of old notes in them.
+5. If Home Assistant ever told you that the stored notes were damaged or couldn't be read, delete the files that start with `home_notes.corrupt` or `home_notes.unreadable` in the `.storage` folder. They have the text of old notes in them.
 
 ## Development
 

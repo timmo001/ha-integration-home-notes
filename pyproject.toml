@@ -23,7 +23,7 @@ dev = [
   "hassil==3.13.1",
   "home-assistant-intents==2026.12.28",
   "mutagen==1.48.1",
-  "pymicro-vad==1.0.2",
+  "pymicro-vad==2.1.0",
   "pyspeex-noise==2.0.1",
 ]
 

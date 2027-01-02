@@ -13,7 +13,7 @@ dev = [
   # Assistant uses this patched copy too: `import orjson` gets it
   "meteorjson==3.13.0",
   "meteorjson-orjson==0.1.0",
-  "mypy==2.4.1",
+  "mypy==2.5.0",
   "pytest-homeassistant-custom-component==0.13.375",
   "ruff==0.17.8",
   # What Home Assistant's own voice parts need, as two blueprints use them. The

@@ -18,7 +18,7 @@ dev = [
   "ruff==0.17.8",
   # What Home Assistant's own voice parts need, as two blueprints use them. The
   # versions are the ones in its manifests
-  "gazetteer-matcher==1.1.0",
+  "gazetteer-matcher==1.2.0",
   "ha-ffmpeg==3.2.2",
   "hassil==3.13.1",
   "home-assistant-intents==2026.12.28",
